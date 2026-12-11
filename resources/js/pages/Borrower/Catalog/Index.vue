@@ -1,0 +1,205 @@
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import { BookOpen, Search, SlidersHorizontal } from '@lucide/vue';
+import { reactive } from 'vue';
+import BookCover from '@/components/library/BookCover.vue';
+import EmptyState from '@/components/library/EmptyState.vue';
+import PageHeader from '@/components/library/PageHeader.vue';
+import Pagination from '@/components/library/Pagination.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { dashboard } from '@/routes';
+import { index as catalogIndex, show as showBook } from '@/routes/catalog';
+import type { Book, Category, Paginator } from '@/types';
+
+defineOptions({
+    layout: {
+        breadcrumbs: [{ title: 'Browse books', href: catalogIndex() }],
+    },
+});
+
+const props = defineProps<{
+    books: Paginator<Book>;
+    categories: Category[];
+    filters: {
+        search: string;
+        category: string | null;
+        availability: string | null;
+        sort: string;
+    };
+}>();
+
+const filters = reactive({
+    search: props.filters.search ?? '',
+    category: props.filters.category ? String(props.filters.category) : 'all',
+    availability: props.filters.availability ?? 'all',
+    sort: props.filters.sort ?? 'title',
+});
+
+function applyFilters(): void {
+    router.get(
+        catalogIndex.url(),
+        {
+            search: filters.search || undefined,
+            category: filters.category === 'all' ? undefined : filters.category,
+            availability: filters.availability === 'all' ? undefined : filters.availability,
+            sort: filters.sort === 'title' ? undefined : filters.sort,
+        },
+        { preserveState: true, replace: true },
+    );
+}
+
+function resetFilters(): void {
+    filters.search = '';
+    filters.category = 'all';
+    filters.availability = 'all';
+    filters.sort = 'title';
+    applyFilters();
+}
+</script>
+
+<template>
+    <Head title="Browse books" />
+
+    <div class="flex flex-1 flex-col gap-6 p-4 lg:p-6">
+        <PageHeader
+            title="Browse the catalog"
+            description="Search the collection, check availability, and request a book."
+        />
+
+        <Card>
+            <CardHeader class="border-b">
+                <CardTitle class="flex items-center gap-2 text-base">
+                    <SlidersHorizontal class="size-4" />
+                    Find a book
+                </CardTitle>
+            </CardHeader>
+            <CardContent class="pt-4">
+                <form
+                    class="grid gap-3 lg:grid-cols-[1fr_180px_160px_150px_auto]"
+                    @submit.prevent="applyFilters"
+                >
+                    <div class="relative">
+                        <Search class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                        <Input
+                            v-model="filters.search"
+                            class="pl-9"
+                            placeholder="Search title, author, ISBN, or keyword…"
+                        />
+                    </div>
+
+                    <Select v-model="filters.category" @update:model-value="applyFilters">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="All categories" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All categories</SelectItem>
+                            <SelectItem
+                                v-for="category in categories"
+                                :key="category.id"
+                                :value="String(category.id)"
+                            >
+                                {{ category.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select v-model="filters.availability" @update:model-value="applyFilters">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="All availability" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All availability</SelectItem>
+                            <SelectItem value="available">Available</SelectItem>
+                            <SelectItem value="unavailable">Unavailable</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select v-model="filters.sort" @update:model-value="applyFilters">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="Sort" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="title">Title A–Z</SelectItem>
+                            <SelectItem value="year">Newest first</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <div class="flex gap-2">
+                        <Button type="submit">Search</Button>
+                        <Button type="button" variant="ghost" @click="resetFilters">Reset</Button>
+                    </div>
+                </form>
+            </CardContent>
+        </Card>
+
+        <EmptyState
+            v-if="books.data.length === 0"
+            title="No books match your search"
+            description="Try a different keyword or clear the filters."
+            :icon="BookOpen"
+        >
+            <template #action>
+                <Button variant="outline" size="sm" @click="resetFilters">Clear filters</Button>
+            </template>
+        </EmptyState>
+
+        <template v-else>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <Link
+                    v-for="book in books.data"
+                    :key="book.id"
+                    :href="showBook(book.id)"
+                    class="bg-card group flex gap-4 rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md"
+                >
+                    <BookCover
+                        :src="book.cover_url"
+                        :title="book.title"
+                        class="h-32 w-22 shrink-0"
+                    />
+                    <div class="flex min-w-0 flex-1 flex-col">
+                        <p class="line-clamp-2 font-semibold group-hover:underline">
+                            {{ book.title }}
+                        </p>
+                        <p class="text-muted-foreground mt-0.5 truncate text-sm">
+                            {{ book.author }}
+                        </p>
+                        <p class="text-muted-foreground mt-1 text-xs">
+                            {{ book.publication_year ?? '—' }}
+                        </p>
+
+                        <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+                            <span class="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-[11px]">
+                                {{ book.category?.name ?? 'Uncategorized' }}
+                            </span>
+                            <span
+                                class="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                                :class="
+                                    (book.available_copies_count ?? 0) > 0
+                                        ? 'bg-[#D2D8B3] text-[#33401f]'
+                                        : 'bg-[#EFD09E] text-[#5c4310]'
+                                "
+                            >
+                                {{
+                                    (book.available_copies_count ?? 0) > 0
+                                        ? `${book.available_copies_count} available`
+                                        : 'Unavailable'
+                                }}
+                            </span>
+                        </div>
+                    </div>
+                </Link>
+            </div>
+
+            <Pagination :paginator="books" />
+        </template>
+    </div>
+</template>
