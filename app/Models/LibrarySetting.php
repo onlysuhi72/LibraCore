@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Cache;
     'fine_per_day',
     'grace_period_days',
 ])]
-class LibrarySetting extends Model
+final class LibrarySetting extends Model
 {
     protected function casts(): array
     {
@@ -52,12 +52,12 @@ class LibrarySetting extends Model
             });
         }
 
-        return (new static)->newFromBuilder($attributes);
+        return (new self)->newFromBuilder($attributes);
     }
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('library-settings'));
-        static::deleted(fn () => Cache::forget('library-settings'));
+        self::saved(fn () => Cache::forget('library-settings'));
+        self::deleted(fn () => Cache::forget('library-settings'));
     }
 }

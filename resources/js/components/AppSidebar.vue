@@ -64,7 +64,11 @@ const adminNavGroups = computed<NavGroup[]>(() => [
     {
         label: 'Circulation',
         items: [
-            { title: 'Borrowing', href: adminBorrowings(), icon: ClipboardList },
+            {
+                title: 'Borrowing',
+                href: adminBorrowings(),
+                icon: ClipboardList,
+            },
             { title: 'Reservations', href: adminReservations(), icon: Clock },
             { title: 'Fines', href: adminFines(), icon: Wallet },
         ],
@@ -100,9 +104,7 @@ const borrowerNavGroups = computed<NavGroup[]>(() => [
     },
     {
         label: 'Updates',
-        items: [
-            { title: 'Notifications', href: notifications(), icon: Bell },
-        ],
+        items: [{ title: 'Notifications', href: notifications(), icon: Bell }],
     },
 ]);
 

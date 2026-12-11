@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+
+echo "Running pre-commit checks..."
+
+# Snapshot the working tree so we can detect fixes applied by the hooks.
+before=$(git diff | git hash-object --stdin)
+
+if ! npx vp check --fix; then
+    echo ""
+    echo "Frontend checks failed. Fix the reported issues and try again."
+    exit 1
+fi
+
+if ! composer lint; then
+    echo ""
+    echo "PHP lint failed. Fix the reported issues and try again."
+    exit 1
+fi
+
+after=$(git diff | git hash-object --stdin)
+
+if [ "$before" != "$after" ]; then
+    echo ""
+    echo "Formatting fixes were applied by the pre-commit hook."
+    echo "Review the changes, stage them with 'git add', and commit again."
+    exit 1
+fi
+
+echo "Pre-commit checks passed."
