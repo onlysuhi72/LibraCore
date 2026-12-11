@@ -36,15 +36,23 @@ class LibrarySetting extends Model
 
     public static function current(): self
     {
-        return Cache::rememberForever('library-settings', function (): self {
-            return static::query()->firstOrCreate([], [
-                'borrowing_limit' => 5,
-                'borrowing_period_days' => 14,
-                'max_renewals' => 1,
-                'fine_per_day' => 5.00,
-                'grace_period_days' => 0,
-            ]);
-        });
+        $attributes = Cache::get('library-settings');
+
+        if (! is_array($attributes)) {
+            Cache::forget('library-settings');
+
+            $attributes = Cache::rememberForever('library-settings', function (): array {
+                return static::query()->firstOrCreate([], [
+                    'borrowing_limit' => 5,
+                    'borrowing_period_days' => 14,
+                    'max_renewals' => 1,
+                    'fine_per_day' => 5.00,
+                    'grace_period_days' => 0,
+                ])->getAttributes();
+            });
+        }
+
+        return (new static)->newFromBuilder($attributes);
     }
 
     protected static function booted(): void

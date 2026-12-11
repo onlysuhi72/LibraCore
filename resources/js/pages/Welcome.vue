@@ -52,7 +52,7 @@ const highlights = [
 </script>
 
 <template>
-    <Head title="Welcome" />
+    <Head title="LibraCore" />
 
     <div class="min-h-screen bg-[#f7f5f0] text-[#272727]">
         <header
@@ -69,7 +69,7 @@ const highlights = [
                         LibraCore
                     </p>
                     <p class="text-xs text-[#6b675f]">
-                        Library management system
+                        Library Management System
                     </p>
                 </div>
             </div>

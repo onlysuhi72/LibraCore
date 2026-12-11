@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\BorrowingTransaction;
+use App\Models\LibrarySetting;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('administrators see the admin dashboard', function () {
@@ -50,6 +52,27 @@ test('administrators can reach administration routes', function () {
         ->get(route('admin.books.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Admin/Books/Index'));
+});
+
+test('administrators can load settings when the cache contains an incomplete model', function () {
+    config(['cache.default' => 'database']);
+
+    $setting = LibrarySetting::query()->create([
+        'borrowing_limit' => 5,
+        'borrowing_period_days' => 14,
+        'max_renewals' => 1,
+        'fine_per_day' => 5.00,
+        'grace_period_days' => 0,
+    ]);
+    Cache::put('library-settings', $setting);
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.settings.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Settings/Index')
+            ->where('settings.borrowing_limit', 5));
 });
 
 test('deactivated borrowers are logged out and redirected to login', function () {
