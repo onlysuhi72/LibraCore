@@ -42,36 +42,78 @@ import { index as notifications } from '@/routes/notifications';
 import { index as myReservations } from '@/routes/reservations';
 import type { NavItem, User } from '@/types';
 
+type NavGroup = { label: string; items: NavItem[] };
+
 const page = usePage();
 const isAdmin = computed(
     () => (page.props.auth.user as User)?.role === 'admin',
 );
 
-const adminNavItems = computed<NavItem[]>(() => [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Books', href: adminBooks(), icon: BookOpen },
-    { title: 'Categories', href: adminCategories(), icon: Tags },
-    { title: 'Borrowing', href: adminBorrowings(), icon: ClipboardList },
-    { title: 'Reservations', href: adminReservations(), icon: Clock },
-    { title: 'Borrowers', href: adminBorrowers(), icon: Users },
-    { title: 'Fines', href: adminFines(), icon: Wallet },
-    { title: 'Reports', href: adminReports(), icon: BarChart3 },
-    { title: 'Settings', href: adminSettings(), icon: Settings },
+const adminNavGroups = computed<NavGroup[]>(() => [
+    {
+        label: 'Overview',
+        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: 'Catalog',
+        items: [
+            { title: 'Books', href: adminBooks(), icon: BookOpen },
+            { title: 'Categories', href: adminCategories(), icon: Tags },
+        ],
+    },
+    {
+        label: 'Circulation',
+        items: [
+            { title: 'Borrowing', href: adminBorrowings(), icon: ClipboardList },
+            { title: 'Reservations', href: adminReservations(), icon: Clock },
+            { title: 'Fines', href: adminFines(), icon: Wallet },
+        ],
+    },
+    {
+        label: 'People',
+        items: [{ title: 'Borrowers', href: adminBorrowers(), icon: Users }],
+    },
+    {
+        label: 'System',
+        items: [
+            { title: 'Reports', href: adminReports(), icon: BarChart3 },
+            { title: 'Settings', href: adminSettings(), icon: Settings },
+        ],
+    },
 ]);
 
-const borrowerNavItems = computed<NavItem[]>(() => [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Browse Books', href: catalog(), icon: BookOpen },
-    { title: 'My Borrowings', href: myBorrowings(), icon: BookMarked },
-    { title: 'My Reservations', href: myReservations(), icon: Clock },
-    { title: 'My Fines', href: myFines(), icon: Wallet },
-    { title: 'Notifications', href: notifications(), icon: Bell },
+const borrowerNavGroups = computed<NavGroup[]>(() => [
+    {
+        label: 'Discover',
+        items: [
+            { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+            { title: 'Browse Books', href: catalog(), icon: BookOpen },
+        ],
+    },
+    {
+        label: 'My activity',
+        items: [
+            { title: 'My Borrowings', href: myBorrowings(), icon: BookMarked },
+            { title: 'My Reservations', href: myReservations(), icon: Clock },
+            { title: 'My Fines', href: myFines(), icon: Wallet },
+        ],
+    },
+    {
+        label: 'Updates',
+        items: [
+            { title: 'Notifications', href: notifications(), icon: Bell },
+        ],
+    },
 ]);
+
+const navGroups = computed(() =>
+    isAdmin.value ? adminNavGroups.value : borrowerNavGroups.value,
+);
 </script>
 
 <template>
     <Sidebar collapsible="icon" variant="inset">
-        <SidebarHeader>
+        <SidebarHeader class="border-b border-sidebar-border/60 pb-3">
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
@@ -83,13 +125,13 @@ const borrowerNavItems = computed<NavItem[]>(() => [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent class="gap-0">
             <NavMain
-                v-if="isAdmin"
-                label="Library administration"
-                :items="adminNavItems"
+                v-for="group in navGroups"
+                :key="group.label"
+                :label="group.label"
+                :items="group.items"
             />
-            <NavMain v-else label="My library" :items="borrowerNavItems" />
         </SidebarContent>
 
         <SidebarFooter>
