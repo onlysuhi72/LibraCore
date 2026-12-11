@@ -462,11 +462,11 @@ const roles = [
                     <ul class="mt-4 grid gap-3 text-sm text-[#6b675f]">
                         <li class="flex items-center gap-2">
                             <Mail class="size-4 shrink-0 text-[#5c6b3a]" />
-                            library@example.com
+                            library@bulacanstateuniversity.edu.ph
                         </li>
                         <li class="flex items-center gap-2">
                             <MapPin class="size-4 shrink-0 text-[#5c6b3a]" />
-                            Your school, Philippines
+                            Bulacan State University
                         </li>
                     </ul>
                 </div>
@@ -476,7 +476,7 @@ const roles = [
                 <div
                     class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-[#6b675f] sm:flex-row">
                     <p>
-                        © {{ new Date().getFullYear() }} LibraCore. Library
+                        © {{ new Date().getFullYear() }} LibraCore | Library
                         management made simple.
                     </p>
                     <div class="flex items-center gap-2">
