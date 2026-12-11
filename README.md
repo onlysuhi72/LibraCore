@@ -6,17 +6,17 @@ It is built as a server-driven SPA with two roles — **Admin** (library staff) 
 
 ## Stack
 
-| Layer           | Technology                                                                               |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| Backend         | Laravel 13 (PHP 8.5), Eloquent, form requests, middleware, scheduled commands            |
-| Frontend        | Inertia.js v3, Vue 3 (Composition API, `<script setup>`), TypeScript                     |
-| Styling         | Tailwind CSS v4, shadcn-style component primitives, custom design tokens                 |
-| Auth            | Laravel Fortify (login, registration, password reset, 2FA, passkeys) |
-| Routing helpers | Laravel Wayfinder (generated TypeScript route functions)                                 |
-| Build           | Vite+ (`vp`), Laravel Vite plugin                                                        |
-| Database        | MySQL (SQLite in-memory for tests)                                                       |
-| Tests           | Pest 5 + PHPUnit, Larastan (PHPStan level 7)                                             |
-| Code style      | Pint (PHP), Vite+ formatter/linter (JS/TS/Vue), `vue-tsc`                                |
+| Layer           | Technology                                                                    |
+| --------------- | ----------------------------------------------------------------------------- |
+| Backend         | Laravel 13 (PHP 8.5), Eloquent, form requests, middleware, scheduled commands |
+| Frontend        | Inertia.js v3, Vue 3 (Composition API, `<script setup>`), TypeScript          |
+| Styling         | Tailwind CSS v4, shadcn-style component primitives, custom design tokens      |
+| Auth            | Laravel Fortify (login, registration, password reset, 2FA, passkeys)          |
+| Routing helpers | Laravel Wayfinder (generated TypeScript route functions)                      |
+| Build           | Vite+ (`vp`), Laravel Vite plugin                                             |
+| Database        | MySQL (SQLite in-memory for tests)                                            |
+| Tests           | Pest 5 + PHPUnit, Larastan (PHPStan level 7)                                  |
+| Code style      | Pint (PHP), Vite+ formatter/linter (JS/TS/Vue), `vue-tsc`                     |
 
 ## Domain model
 
