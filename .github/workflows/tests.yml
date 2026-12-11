@@ -34,5 +34,11 @@ jobs:
       - name: Setup Application
         run: composer setup
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Run TypeScript Checks
+        run: npm run types:check
+
+      - name: Run PHP Static Analysis
+        run: composer types:check
+
+      - name: Run Tests
+        run: php artisan test
