@@ -53,19 +53,27 @@ const props = defineProps<{
 
 const page = usePage();
 const processing = ref(false);
-const error = computed(() => (page.props.errors as Record<string, string>).book);
+const error = computed(
+    () => (page.props.errors as Record<string, string>).book,
+);
 
 const availableCount = computed(() => props.book.available_copies_count ?? 0);
 const hasActiveRequest = computed(() =>
-    ['pending', 'approved', 'overdue'].includes(props.userRequest?.status ?? ''),
+    ['pending', 'approved', 'overdue'].includes(
+        props.userRequest?.status ?? '',
+    ),
 );
 
 function submit(url: string): void {
     processing.value = true;
-    router.post(url, {}, {
-        preserveScroll: true,
-        onFinish: () => (processing.value = false),
-    });
+    router.post(
+        url,
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => (processing.value = false),
+        },
+    );
 }
 </script>
 
@@ -110,27 +118,47 @@ function submit(url: string): void {
                     >
                         <p class="flex items-center gap-2 font-medium">
                             <LibraryBig class="size-4" />
-                            {{ availableCount }} of {{ book.copies_count ?? 0 }} copies available
+                            {{ availableCount }} of
+                            {{ book.copies_count ?? 0 }} copies available
                         </p>
-                        <p v-if="queueLength > 0" class="text-muted-foreground mt-1 text-xs">
-                            {{ queueLength }} borrower(s) in the reservation queue
+                        <p
+                            v-if="queueLength > 0"
+                            class="mt-1 text-xs text-muted-foreground"
+                        >
+                            {{ queueLength }} borrower(s) in the reservation
+                            queue
                         </p>
                     </div>
 
-                    <div v-if="hasActiveRequest && userRequest" class="space-y-2">
-                        <p class="text-muted-foreground text-xs uppercase">Your request</p>
+                    <div
+                        v-if="hasActiveRequest && userRequest"
+                        class="space-y-2"
+                    >
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Your request
+                        </p>
                         <StatusBadge
                             :status="userRequest.status"
                             :label="userRequest.status_label"
                         />
-                        <p v-if="userRequest.status === 'pending'" class="text-muted-foreground text-xs">
-                            Requested {{ formatDate(userRequest.requested_at) }}. Waiting for librarian approval.
+                        <p
+                            v-if="userRequest.status === 'pending'"
+                            class="text-xs text-muted-foreground"
+                        >
+                            Requested
+                            {{ formatDate(userRequest.requested_at) }}. Waiting
+                            for librarian approval.
                         </p>
-                        <p v-else-if="userRequest.due_date" class="text-muted-foreground text-xs">
+                        <p
+                            v-else-if="userRequest.due_date"
+                            class="text-xs text-muted-foreground"
+                        >
                             Due {{ formatDate(userRequest.due_date) }}.
                         </p>
                         <Button variant="outline" size="sm" as-child>
-                            <Link :href="borrowingsIndex()">View my borrowings</Link>
+                            <Link :href="borrowingsIndex()"
+                                >View my borrowings</Link
+                            >
                         </Button>
                     </div>
 
@@ -141,30 +169,47 @@ function submit(url: string): void {
                             @click="submit(borrowBook.url(book.id))"
                         >
                             <CheckCircle2 class="size-4" />
-                            {{ processing ? 'Submitting…' : 'Request to borrow' }}
+                            {{
+                                processing ? 'Submitting…' : 'Request to borrow'
+                            }}
                         </Button>
-                        <p class="text-muted-foreground text-center text-xs">
+                        <p class="text-center text-xs text-muted-foreground">
                             Your request will be reviewed by a librarian.
                         </p>
                     </div>
 
                     <div v-else class="space-y-2">
                         <template v-if="userReservation">
-                            <p class="text-muted-foreground text-xs uppercase">Your reservation</p>
+                            <p class="text-xs text-muted-foreground uppercase">
+                                Your reservation
+                            </p>
                             <StatusBadge
                                 :status="userReservation.status"
                                 :label="userReservation.status_label"
                             />
-                            <p class="text-muted-foreground text-xs">
-                                <template v-if="userReservation.status === 'ready'">
-                                    Ready for pickup until {{ formatDate(userReservation.expires_at) }}.
+                            <p class="text-xs text-muted-foreground">
+                                <template
+                                    v-if="userReservation.status === 'ready'"
+                                >
+                                    Ready for pickup until
+                                    {{
+                                        formatDate(userReservation.expires_at)
+                                    }}.
                                 </template>
                                 <template v-else>
-                                    Queue position {{ userReservation.position ?? '—' }}.
+                                    Queue position
+                                    {{ userReservation.position ?? '—' }}.
                                 </template>
                             </p>
-                            <Button variant="outline" size="sm" class="w-full" as-child>
-                                <Link :href="reservationsIndex()">Manage reservation</Link>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                class="w-full"
+                                as-child
+                            >
+                                <Link :href="reservationsIndex()"
+                                    >Manage reservation</Link
+                                >
                             </Button>
                         </template>
                         <template v-else>
@@ -174,10 +219,17 @@ function submit(url: string): void {
                                 @click="submit(reserveBook.url(book.id))"
                             >
                                 <Clock class="size-4" />
-                                {{ processing ? 'Reserving…' : 'Reserve this book' }}
+                                {{
+                                    processing
+                                        ? 'Reserving…'
+                                        : 'Reserve this book'
+                                }}
                             </Button>
-                            <p class="text-muted-foreground text-center text-xs">
-                                All copies are out. Join the queue and we will notify you when one is available.
+                            <p
+                                class="text-center text-xs text-muted-foreground"
+                            >
+                                All copies are out. Join the queue and we will
+                                notify you when one is available.
                             </p>
                         </template>
                     </div>
@@ -194,25 +246,54 @@ function submit(url: string): void {
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <p class="text-sm leading-relaxed">
-                            {{ book.description || 'No description provided for this title.' }}
+                            {{
+                                book.description ||
+                                'No description provided for this title.'
+                            }}
                         </p>
 
-                        <dl class="grid gap-3 border-t pt-4 text-sm sm:grid-cols-2">
+                        <dl
+                            class="grid gap-3 border-t pt-4 text-sm sm:grid-cols-2"
+                        >
                             <div>
-                                <dt class="text-muted-foreground text-xs uppercase">Author</dt>
-                                <dd class="mt-0.5 font-medium">{{ book.author }}</dd>
+                                <dt
+                                    class="text-xs text-muted-foreground uppercase"
+                                >
+                                    Author
+                                </dt>
+                                <dd class="mt-0.5 font-medium">
+                                    {{ book.author }}
+                                </dd>
                             </div>
                             <div>
-                                <dt class="text-muted-foreground text-xs uppercase">Publisher</dt>
-                                <dd class="mt-0.5 font-medium">{{ book.publisher ?? '—' }}</dd>
+                                <dt
+                                    class="text-xs text-muted-foreground uppercase"
+                                >
+                                    Publisher
+                                </dt>
+                                <dd class="mt-0.5 font-medium">
+                                    {{ book.publisher ?? '—' }}
+                                </dd>
                             </div>
                             <div>
-                                <dt class="text-muted-foreground text-xs uppercase">Publication year</dt>
-                                <dd class="mt-0.5 font-medium">{{ book.publication_year ?? '—' }}</dd>
+                                <dt
+                                    class="text-xs text-muted-foreground uppercase"
+                                >
+                                    Publication year
+                                </dt>
+                                <dd class="mt-0.5 font-medium">
+                                    {{ book.publication_year ?? '—' }}
+                                </dd>
                             </div>
                             <div>
-                                <dt class="text-muted-foreground text-xs uppercase">ISBN</dt>
-                                <dd class="mt-0.5 font-medium">{{ book.isbn }}</dd>
+                                <dt
+                                    class="text-xs text-muted-foreground uppercase"
+                                >
+                                    ISBN
+                                </dt>
+                                <dd class="mt-0.5 font-medium">
+                                    {{ book.isbn }}
+                                </dd>
                             </div>
                         </dl>
                     </CardContent>
@@ -225,10 +306,21 @@ function submit(url: string): void {
                             Borrowing information
                         </CardTitle>
                     </CardHeader>
-                    <CardContent class="text-muted-foreground space-y-2 text-sm">
-                        <p>Borrowing requests are reviewed by library staff before a copy is assigned.</p>
-                        <p>Please return books by the due date to avoid overdue fines.</p>
-                        <p>Unavailable titles can be reserved, and you will be notified when a copy is ready.</p>
+                    <CardContent
+                        class="space-y-2 text-sm text-muted-foreground"
+                    >
+                        <p>
+                            Borrowing requests are reviewed by library staff
+                            before a copy is assigned.
+                        </p>
+                        <p>
+                            Please return books by the due date to avoid overdue
+                            fines.
+                        </p>
+                        <p>
+                            Unavailable titles can be reserved, and you will be
+                            notified when a copy is ready.
+                        </p>
                     </CardContent>
                 </Card>
             </div>

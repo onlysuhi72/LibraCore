@@ -35,7 +35,9 @@ withDefaults(
             class="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-[#EFD09E] via-[#D2D8B3] to-[#90A9B7] p-2 text-center"
         >
             <BookOpen class="size-6 text-[#272727]/70" />
-            <span class="line-clamp-2 text-[10px] leading-tight font-medium text-[#272727]/70">
+            <span
+                class="line-clamp-2 text-[10px] leading-tight font-medium text-[#272727]/70"
+            >
                 {{ title }}
             </span>
         </div>

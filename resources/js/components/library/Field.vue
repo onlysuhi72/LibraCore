@@ -13,7 +13,9 @@ defineProps<{
     <div class="grid gap-2">
         <Label :for="$props.for">{{ label }}</Label>
         <slot />
-        <p v-if="hint && !error" class="text-muted-foreground text-xs">{{ hint }}</p>
-        <p v-if="error" class="text-destructive text-xs">{{ error }}</p>
+        <p v-if="hint && !error" class="text-xs text-muted-foreground">
+            {{ hint }}
+        </p>
+        <p v-if="error" class="text-xs text-destructive">{{ error }}</p>
     </div>
 </template>

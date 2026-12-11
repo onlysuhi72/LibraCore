@@ -25,7 +25,10 @@ class BorrowerController extends Controller
         $borrowers = User::query()
             ->where('role', 'borrower')
             ->withCount([
-                'borrowings as active_loans_count' => fn (Builder $query) => $query->active(),
+                'borrowings as active_loans_count' => fn (Builder $query) => $query->whereIn('status', [
+                    BorrowingStatus::Approved,
+                    BorrowingStatus::Overdue,
+                ]),
                 'borrowings as total_loans_count',
             ])
             ->withSum([

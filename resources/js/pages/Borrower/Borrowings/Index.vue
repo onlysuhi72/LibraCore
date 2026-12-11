@@ -45,7 +45,11 @@ function changeTab(tab: string): void {
 
 function act(url: string, key: string): void {
     processing.value = key;
-    router.post(url, {}, { preserveScroll: true, onFinish: () => (processing.value = null) });
+    router.post(
+        url,
+        {},
+        { preserveScroll: true, onFinish: () => (processing.value = null) },
+    );
 }
 </script>
 
@@ -65,9 +69,11 @@ function act(url: string, key: string): void {
         </PageHeader>
 
         <Card>
-            <CardHeader class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <CardHeader
+                class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
                 <CardTitle>Borrowing records</CardTitle>
-                <div class="bg-muted flex rounded-lg p-1">
+                <div class="flex rounded-lg bg-muted p-1">
                     <button
                         v-for="item in tabs"
                         :key="item.key"
@@ -122,17 +128,26 @@ function act(url: string, key: string): void {
 
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-medium">{{ loan.book?.title }}</p>
-                                <StatusBadge :status="loan.status" :label="loan.status_label" />
+                                <p class="font-medium">
+                                    {{ loan.book?.title }}
+                                </p>
+                                <StatusBadge
+                                    :status="loan.status"
+                                    :label="loan.status_label"
+                                />
                                 <StatusBadge
                                     v-if="loan.renewal_requested"
                                     status="pending"
                                     label="Renewal pending"
                                 />
                             </div>
-                            <p class="text-muted-foreground text-sm">{{ loan.book?.author }}</p>
+                            <p class="text-sm text-muted-foreground">
+                                {{ loan.book?.author }}
+                            </p>
 
-                            <div class="text-muted-foreground mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                            <div
+                                class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+                            >
                                 <span v-if="loan.borrowed_at">
                                     Borrowed {{ formatDate(loan.borrowed_at) }}
                                 </span>
@@ -143,54 +158,83 @@ function act(url: string, key: string): void {
                                     Returned {{ formatDate(loan.returned_at) }}
                                 </span>
                                 <span v-if="loan.status === 'pending'">
-                                    Requested {{ formatDate(loan.requested_at) }}
+                                    Requested
+                                    {{ formatDate(loan.requested_at) }}
                                 </span>
                                 <span v-if="loan.copy?.copy_code">
                                     Copy {{ loan.copy.copy_code }}
                                 </span>
                             </div>
 
-                            <p v-if="loan.is_overdue" class="mt-1 text-xs text-[#B4533F]">
-                                {{ loan.days_late }} day(s) overdue — please return this book.
+                            <p
+                                v-if="loan.is_overdue"
+                                class="mt-1 text-xs text-[#B4533F]"
+                            >
+                                {{ loan.days_late }} day(s) overdue — please
+                                return this book.
                             </p>
                             <p
                                 v-if="loan.rejection_reason"
-                                class="text-muted-foreground mt-1 text-xs"
+                                class="mt-1 text-xs text-muted-foreground"
                             >
                                 Reason: {{ loan.rejection_reason }}
                             </p>
-                            <p v-if="loan.fine" class="mt-1 text-xs text-[#B4533F]">
-                                Fine: {{ formatCurrency(loan.fine.amount) }}
-                                ({{ loan.fine.status }})
+                            <p
+                                v-if="loan.fine"
+                                class="mt-1 text-xs text-[#B4533F]"
+                            >
+                                Fine: {{ formatCurrency(loan.fine.amount) }} ({{
+                                    loan.fine.status
+                                }})
                             </p>
                         </div>
 
-                        <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                        <div
+                            class="flex shrink-0 flex-wrap gap-2 sm:justify-end"
+                        >
                             <Button
                                 v-if="loan.status === 'pending'"
                                 variant="outline"
                                 size="sm"
                                 :disabled="processing === `cancel-${loan.id}`"
-                                @click="act(cancelBorrowing.url(loan.id), `cancel-${loan.id}`)"
+                                @click="
+                                    act(
+                                        cancelBorrowing.url(loan.id),
+                                        `cancel-${loan.id}`,
+                                    )
+                                "
                             >
                                 <X class="size-3.5" />
                                 Cancel request
                             </Button>
 
-                            <template v-if="['approved', 'overdue'].includes(loan.status)">
+                            <template
+                                v-if="
+                                    ['approved', 'overdue'].includes(
+                                        loan.status,
+                                    )
+                                "
+                            >
                                 <Button
                                     v-if="!loan.renewal_requested"
                                     variant="outline"
                                     size="sm"
-                                    :disabled="processing === `renew-${loan.id}`"
-                                    @click="act(renewBorrowing.url(loan.id), `renew-${loan.id}`)"
+                                    :disabled="
+                                        processing === `renew-${loan.id}`
+                                    "
+                                    @click="
+                                        act(
+                                            renewBorrowing.url(loan.id),
+                                            `renew-${loan.id}`,
+                                        )
+                                    "
                                 >
                                     <RefreshCw class="size-3.5" />
                                     Request renewal
                                 </Button>
                                 <span
                                     v-else
-                                    class="text-muted-foreground flex items-center gap-1 text-xs"
+                                    class="flex items-center gap-1 text-xs text-muted-foreground"
                                 >
                                     <Clock class="size-3.5" />
                                     Awaiting approval
@@ -200,7 +244,11 @@ function act(url: string, key: string): void {
                     </li>
                 </ul>
 
-                <Pagination v-if="borrowings.data.length > 0" :paginator="borrowings" class="mt-4" />
+                <Pagination
+                    v-if="borrowings.data.length > 0"
+                    :paginator="borrowings"
+                    class="mt-4"
+                />
             </CardContent>
         </Card>
     </div>

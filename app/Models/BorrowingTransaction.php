@@ -138,7 +138,7 @@ class BorrowingTransaction extends Model
     }
 
     /**
-     * @return Attribute<int|string, never>
+     * @return Attribute<string, never>
      */
     protected function statusLabel(): Attribute
     {

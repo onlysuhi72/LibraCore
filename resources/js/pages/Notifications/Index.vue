@@ -72,7 +72,9 @@ function markAllRead(): void {
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="font-medium">{{ notification.data.title }}</p>
+                            <p class="font-medium">
+                                {{ notification.data.title }}
+                            </p>
                             <span
                                 v-if="!notification.read_at"
                                 class="rounded-full bg-[#C46A56] px-1.5 py-0.5 text-[10px] font-medium text-white"
@@ -80,10 +82,10 @@ function markAllRead(): void {
                                 New
                             </span>
                         </div>
-                        <p class="text-muted-foreground mt-0.5 text-sm">
+                        <p class="mt-0.5 text-sm text-muted-foreground">
                             {{ notification.data.message }}
                         </p>
-                        <p class="text-muted-foreground mt-1 text-xs">
+                        <p class="mt-1 text-xs text-muted-foreground">
                             {{ formatDateTime(notification.created_at) }}
                         </p>
                     </div>
@@ -100,6 +102,9 @@ function markAllRead(): void {
             </CardContent>
         </Card>
 
-        <Pagination v-if="notifications.data.length > 0" :paginator="notifications" />
+        <Pagination
+            v-if="notifications.data.length > 0"
+            :paginator="notifications"
+        />
     </div>
 </template>

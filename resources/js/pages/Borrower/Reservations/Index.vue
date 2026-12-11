@@ -11,7 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatDate } from '@/lib/format';
 import { index as catalogIndex } from '@/routes/catalog';
-import { cancel as cancelReservation, index as reservationsIndex } from '@/routes/reservations';
+import {
+    cancel as cancelReservation,
+    index as reservationsIndex,
+} from '@/routes/reservations';
 import type { Paginator, Reservation } from '@/types';
 
 defineOptions({
@@ -28,10 +31,14 @@ const processing = ref<number | null>(null);
 
 function cancel(reservation: Reservation): void {
     processing.value = reservation.id;
-    router.post(cancelReservation.url(reservation.id), {}, {
-        preserveScroll: true,
-        onFinish: () => (processing.value = null),
-    });
+    router.post(
+        cancelReservation.url(reservation.id),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => (processing.value = null),
+        },
+    );
 }
 </script>
 
@@ -67,7 +74,9 @@ function cancel(reservation: Reservation): void {
             <Card
                 v-for="reservation in reservations.data"
                 :key="reservation.id"
-                :class="reservation.status === 'ready' ? 'border-[#D2D8B3]' : ''"
+                :class="
+                    reservation.status === 'ready' ? 'border-[#D2D8B3]' : ''
+                "
             >
                 <CardContent class="flex gap-4 pt-6">
                     <BookCover
@@ -77,21 +86,32 @@ function cancel(reservation: Reservation): void {
                     />
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="font-medium">{{ reservation.book?.title }}</p>
+                            <p class="font-medium">
+                                {{ reservation.book?.title }}
+                            </p>
                             <StatusBadge
                                 :status="reservation.status"
                                 :label="reservation.status_label"
                             />
                         </div>
-                        <p class="text-muted-foreground text-sm">{{ reservation.book?.author }}</p>
+                        <p class="text-sm text-muted-foreground">
+                            {{ reservation.book?.author }}
+                        </p>
 
-                        <div class="text-muted-foreground mt-2 space-y-0.5 text-xs">
-                            <p>Requested {{ formatDate(reservation.requested_at) }}</p>
+                        <div
+                            class="mt-2 space-y-0.5 text-xs text-muted-foreground"
+                        >
+                            <p>
+                                Requested
+                                {{ formatDate(reservation.requested_at) }}
+                            </p>
                             <p v-if="reservation.status === 'pending'">
-                                Queue position: {{ reservation.position ?? '—' }}
+                                Queue position:
+                                {{ reservation.position ?? '—' }}
                             </p>
                             <p v-if="reservation.status === 'ready'">
-                                Ready for pickup until {{ formatDate(reservation.expires_at) }}
+                                Ready for pickup until
+                                {{ formatDate(reservation.expires_at) }}
                             </p>
                             <p v-if="reservation.ready_at">
                                 Notified {{ formatDate(reservation.ready_at) }}
@@ -99,7 +119,11 @@ function cancel(reservation: Reservation): void {
                         </div>
 
                         <Button
-                            v-if="['pending', 'ready'].includes(reservation.status)"
+                            v-if="
+                                ['pending', 'ready'].includes(
+                                    reservation.status,
+                                )
+                            "
                             variant="outline"
                             size="sm"
                             class="mt-3"
@@ -114,6 +138,9 @@ function cancel(reservation: Reservation): void {
             </Card>
         </div>
 
-        <Pagination v-if="reservations.data.length > 0" :paginator="reservations" />
+        <Pagination
+            v-if="reservations.data.length > 0"
+            :paginator="reservations"
+        />
     </div>
 </template>

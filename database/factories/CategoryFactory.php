@@ -13,7 +13,7 @@ class CategoryFactory extends Factory
 {
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = Str::title(fake()->unique()->word().' '.fake()->unique()->word());
 
         return [
             'name' => Str::title($name),

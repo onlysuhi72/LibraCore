@@ -40,7 +40,13 @@ import {
     toggle as toggleBorrower,
     update as updateBorrower,
 } from '@/routes/admin/borrowers';
-import type { BorrowerSummary, Borrowing, Fine, Paginator, Reservation } from '@/types';
+import type {
+    BorrowerSummary,
+    Borrowing,
+    Fine,
+    Paginator,
+    Reservation,
+} from '@/types';
 
 defineOptions({
     layout: {
@@ -77,11 +83,19 @@ const form = useForm({
 });
 
 function changeTab(tab: string): void {
-    router.get(showBorrower.url(props.borrower.id), { tab }, { preserveState: true });
+    router.get(
+        showBorrower.url(props.borrower.id),
+        { tab },
+        { preserveState: true },
+    );
 }
 
 function toggleAccount(): void {
-    router.post(toggleBorrower.url(props.borrower.id), {}, { preserveScroll: true });
+    router.post(
+        toggleBorrower.url(props.borrower.id),
+        {},
+        { preserveScroll: true },
+    );
 }
 
 function submitEdit(): void {
@@ -127,9 +141,24 @@ const tabs = [
         </PageHeader>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Active loans" :value="stats.active_loans" :icon="BookMarked" tone="tan" />
-            <StatCard title="Overdue" :value="stats.overdue" :icon="CalendarClock" tone="dark" />
-            <StatCard title="Total loans" :value="stats.total_loans" :icon="BookMarked" tone="sage" />
+            <StatCard
+                title="Active loans"
+                :value="stats.active_loans"
+                :icon="BookMarked"
+                tone="tan"
+            />
+            <StatCard
+                title="Overdue"
+                :value="stats.overdue"
+                :icon="CalendarClock"
+                tone="dark"
+            />
+            <StatCard
+                title="Total loans"
+                :value="stats.total_loans"
+                :icon="BookMarked"
+                tone="sage"
+            />
             <StatCard
                 title="Unpaid fines"
                 :value="formatCurrency(stats.unpaid_fines)"
@@ -145,26 +174,40 @@ const tabs = [
                 </CardHeader>
                 <CardContent class="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                        <p class="text-muted-foreground text-xs uppercase">Membership ID</p>
-                        <p class="font-medium">{{ borrower.membership_code ?? '—' }}</p>
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Membership ID
+                        </p>
+                        <p class="font-medium">
+                            {{ borrower.membership_code ?? '—' }}
+                        </p>
                     </div>
                     <div>
-                        <p class="text-muted-foreground text-xs uppercase">Account status</p>
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Account status
+                        </p>
                         <StatusBadge
                             :status="borrower.is_active ? 'active' : 'inactive'"
                             :label="borrower.is_active ? 'Active' : 'Inactive'"
                         />
                     </div>
                     <div>
-                        <p class="text-muted-foreground text-xs uppercase">Phone</p>
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Phone
+                        </p>
                         <p class="font-medium">{{ borrower.phone ?? '—' }}</p>
                     </div>
                     <div>
-                        <p class="text-muted-foreground text-xs uppercase">Registered</p>
-                        <p class="font-medium">{{ formatDate(borrower.created_at) }}</p>
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Registered
+                        </p>
+                        <p class="font-medium">
+                            {{ formatDate(borrower.created_at) }}
+                        </p>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-muted-foreground text-xs uppercase">Address</p>
+                        <p class="text-xs text-muted-foreground uppercase">
+                            Address
+                        </p>
                         <p class="font-medium">{{ borrower.address ?? '—' }}</p>
                     </div>
                 </CardContent>
@@ -173,7 +216,9 @@ const tabs = [
             <Card>
                 <CardHeader>
                     <CardTitle>Reservations</CardTitle>
-                    <CardDescription>Current queues and history.</CardDescription>
+                    <CardDescription
+                        >Current queues and history.</CardDescription
+                    >
                 </CardHeader>
                 <CardContent>
                     <EmptyState
@@ -187,7 +232,9 @@ const tabs = [
                             :key="reservation.id"
                             class="flex items-center justify-between gap-2 text-sm"
                         >
-                            <span class="truncate">{{ reservation.book?.title }}</span>
+                            <span class="truncate">{{
+                                reservation.book?.title
+                            }}</span>
                             <StatusBadge
                                 :status="reservation.status"
                                 :label="reservation.status_label"
@@ -199,12 +246,14 @@ const tabs = [
         </div>
 
         <Card>
-            <CardHeader class="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardHeader
+                class="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
                 <div>
                     <CardTitle>Borrowing history</CardTitle>
                     <CardDescription>Loans for this borrower.</CardDescription>
                 </div>
-                <div class="bg-muted flex rounded-lg p-1">
+                <div class="flex rounded-lg bg-muted p-1">
                     <button
                         v-for="item in tabs"
                         :key="item.key"
@@ -228,7 +277,9 @@ const tabs = [
                 />
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[680px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Book</th>
                                 <th class="pb-2 font-medium">Copy</th>
@@ -240,28 +291,37 @@ const tabs = [
                         </thead>
                         <tbody class="divide-y">
                             <tr v-for="loan in history.data" :key="loan.id">
-                                <td class="py-2.5 font-medium">{{ loan.book?.title }}</td>
-                                <td class="text-muted-foreground py-2.5">
+                                <td class="py-2.5 font-medium">
+                                    {{ loan.book?.title }}
+                                </td>
+                                <td class="py-2.5 text-muted-foreground">
                                     {{ loan.copy?.copy_code ?? '—' }}
                                 </td>
-                                <td class="text-muted-foreground py-2.5">
+                                <td class="py-2.5 text-muted-foreground">
                                     {{ formatDate(loan.borrowed_at) }}
                                 </td>
-                                <td class="text-muted-foreground py-2.5">
+                                <td class="py-2.5 text-muted-foreground">
                                     {{ formatDate(loan.due_date) }}
                                 </td>
-                                <td class="text-muted-foreground py-2.5">
+                                <td class="py-2.5 text-muted-foreground">
                                     {{ formatDate(loan.returned_at) }}
                                 </td>
                                 <td class="py-2.5">
-                                    <StatusBadge :status="loan.status" :label="loan.status_label" />
+                                    <StatusBadge
+                                        :status="loan.status"
+                                        :label="loan.status_label"
+                                    />
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <Pagination v-if="history.data.length > 0" :paginator="history" class="mt-4" />
+                <Pagination
+                    v-if="history.data.length > 0"
+                    :paginator="history"
+                    class="mt-4"
+                />
             </CardContent>
         </Card>
 
@@ -278,19 +338,25 @@ const tabs = [
                 />
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[520px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Book</th>
                                 <th class="pb-2 font-medium">Assessed</th>
                                 <th class="pb-2 font-medium">Days late</th>
-                                <th class="pb-2 text-right font-medium">Amount</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Amount
+                                </th>
                                 <th class="pb-2 font-medium">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
                             <tr v-for="fine in fines" :key="fine.id">
-                                <td class="py-2.5">{{ fine.transaction?.book?.title ?? '—' }}</td>
-                                <td class="text-muted-foreground py-2.5">
+                                <td class="py-2.5">
+                                    {{ fine.transaction?.book?.title ?? '—' }}
+                                </td>
+                                <td class="py-2.5 text-muted-foreground">
                                     {{ formatDate(fine.assessed_at) }}
                                 </td>
                                 <td class="py-2.5">{{ fine.days_late }}</td>
@@ -298,7 +364,10 @@ const tabs = [
                                     {{ formatCurrency(fine.amount) }}
                                 </td>
                                 <td class="py-2.5">
-                                    <StatusBadge :status="fine.status" :label="fine.status" />
+                                    <StatusBadge
+                                        :status="fine.status"
+                                        :label="fine.status"
+                                    />
                                 </td>
                             </tr>
                         </tbody>
@@ -323,19 +392,28 @@ const tabs = [
                 </Field>
 
                 <Field label="Email" for="email" :error="form.errors.email">
-                    <Input id="email" v-model="form.email" type="email" required />
+                    <Input
+                        id="email"
+                        v-model="form.email"
+                        type="email"
+                        required
+                    />
                 </Field>
 
                 <Field label="Phone" for="phone" :error="form.errors.phone">
                     <Input id="phone" v-model="form.phone" />
                 </Field>
 
-                <Field label="Address" for="address" :error="form.errors.address">
+                <Field
+                    label="Address"
+                    for="address"
+                    :error="form.errors.address"
+                >
                     <textarea
                         id="address"
                         v-model="form.address"
                         rows="3"
-                        class="border-input focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                        class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                 </Field>
 
@@ -349,10 +427,16 @@ const tabs = [
                 </label>
 
                 <DialogFooter>
-                    <Button type="button" variant="outline" @click="editOpen = false">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="editOpen = false"
+                    >
                         Cancel
                     </Button>
-                    <Button type="submit" :disabled="form.processing">Save changes</Button>
+                    <Button type="submit" :disabled="form.processing"
+                        >Save changes</Button
+                    >
                 </DialogFooter>
             </form>
         </DialogContent>

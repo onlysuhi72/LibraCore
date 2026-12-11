@@ -50,7 +50,10 @@ function applyFilters(): void {
         {
             search: filters.search || undefined,
             category: filters.category === 'all' ? undefined : filters.category,
-            availability: filters.availability === 'all' ? undefined : filters.availability,
+            availability:
+                filters.availability === 'all'
+                    ? undefined
+                    : filters.availability,
             sort: filters.sort === 'title' ? undefined : filters.sort,
         },
         { preserveState: true, replace: true },
@@ -88,7 +91,9 @@ function resetFilters(): void {
                     @submit.prevent="applyFilters"
                 >
                     <div class="relative">
-                        <Search class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                        <Search
+                            class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                        />
                         <Input
                             v-model="filters.search"
                             class="pl-9"
@@ -96,7 +101,10 @@ function resetFilters(): void {
                         />
                     </div>
 
-                    <Select v-model="filters.category" @update:model-value="applyFilters">
+                    <Select
+                        v-model="filters.category"
+                        @update:model-value="applyFilters"
+                    >
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All categories" />
                         </SelectTrigger>
@@ -112,18 +120,28 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select v-model="filters.availability" @update:model-value="applyFilters">
+                    <Select
+                        v-model="filters.availability"
+                        @update:model-value="applyFilters"
+                    >
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All availability" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All availability</SelectItem>
+                            <SelectItem value="all"
+                                >All availability</SelectItem
+                            >
                             <SelectItem value="available">Available</SelectItem>
-                            <SelectItem value="unavailable">Unavailable</SelectItem>
+                            <SelectItem value="unavailable"
+                                >Unavailable</SelectItem
+                            >
                         </SelectContent>
                     </Select>
 
-                    <Select v-model="filters.sort" @update:model-value="applyFilters">
+                    <Select
+                        v-model="filters.sort"
+                        @update:model-value="applyFilters"
+                    >
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="Sort" />
                         </SelectTrigger>
@@ -135,7 +153,12 @@ function resetFilters(): void {
 
                     <div class="flex gap-2">
                         <Button type="submit">Search</Button>
-                        <Button type="button" variant="ghost" @click="resetFilters">Reset</Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            @click="resetFilters"
+                            >Reset</Button
+                        >
                     </div>
                 </form>
             </CardContent>
@@ -148,17 +171,21 @@ function resetFilters(): void {
             :icon="BookOpen"
         >
             <template #action>
-                <Button variant="outline" size="sm" @click="resetFilters">Clear filters</Button>
+                <Button variant="outline" size="sm" @click="resetFilters"
+                    >Clear filters</Button
+                >
             </template>
         </EmptyState>
 
         <template v-else>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div
+                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            >
                 <Link
                     v-for="book in books.data"
                     :key="book.id"
                     :href="showBook(book.id)"
-                    class="bg-card group flex gap-4 rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md"
+                    class="group flex gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
                 >
                     <BookCover
                         :src="book.cover_url"
@@ -166,18 +193,26 @@ function resetFilters(): void {
                         class="h-32 w-22 shrink-0"
                     />
                     <div class="flex min-w-0 flex-1 flex-col">
-                        <p class="line-clamp-2 font-semibold group-hover:underline">
+                        <p
+                            class="line-clamp-2 font-semibold group-hover:underline"
+                        >
                             {{ book.title }}
                         </p>
-                        <p class="text-muted-foreground mt-0.5 truncate text-sm">
+                        <p
+                            class="mt-0.5 truncate text-sm text-muted-foreground"
+                        >
                             {{ book.author }}
                         </p>
-                        <p class="text-muted-foreground mt-1 text-xs">
+                        <p class="mt-1 text-xs text-muted-foreground">
                             {{ book.publication_year ?? '—' }}
                         </p>
 
-                        <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-                            <span class="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-[11px]">
+                        <div
+                            class="mt-auto flex flex-wrap items-center gap-1.5 pt-3"
+                        >
+                            <span
+                                class="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground"
+                            >
                                 {{ book.category?.name ?? 'Uncategorized' }}
                             </span>
                             <span

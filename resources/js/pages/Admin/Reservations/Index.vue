@@ -47,7 +47,11 @@ function changeStatus(status: string): void {
 
 function post(url: string): void {
     processing.value = true;
-    router.post(url, {}, { preserveScroll: true, onFinish: () => (processing.value = false) });
+    router.post(
+        url,
+        {},
+        { preserveScroll: true, onFinish: () => (processing.value = false) },
+    );
 }
 </script>
 
@@ -61,14 +65,17 @@ function post(url: string): void {
         />
 
         <Card>
-            <CardHeader class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <CardHeader
+                class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
                 <div>
                     <CardTitle>Reservation queue</CardTitle>
                     <CardDescription>
-                        {{ counts.pending }} queued · {{ counts.ready }} ready for pickup
+                        {{ counts.pending }} queued · {{ counts.ready }} ready
+                        for pickup
                     </CardDescription>
                 </div>
-                <div class="bg-muted flex rounded-lg p-1">
+                <div class="flex rounded-lg bg-muted p-1">
                     <button
                         class="rounded-md px-3 py-1.5 text-sm transition-colors"
                         :class="
@@ -104,44 +111,59 @@ function post(url: string): void {
 
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[760px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Borrower</th>
                                 <th class="pb-2 font-medium">Book</th>
-                                <th class="pb-2 text-center font-medium">Queue</th>
+                                <th class="pb-2 text-center font-medium">
+                                    Queue
+                                </th>
                                 <th class="pb-2 font-medium">Requested</th>
                                 <th class="pb-2 font-medium">Expires</th>
                                 <th class="pb-2 font-medium">Status</th>
-                                <th class="pb-2 text-right font-medium">Actions</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
-                            <tr v-for="reservation in reservations.data" :key="reservation.id">
+                            <tr
+                                v-for="reservation in reservations.data"
+                                :key="reservation.id"
+                            >
                                 <td class="py-3">
                                     <Link
                                         v-if="reservation.user"
-                                        :href="showBorrower(reservation.user.id)"
+                                        :href="
+                                            showBorrower(reservation.user.id)
+                                        "
                                         class="font-medium hover:underline"
                                     >
                                         {{ reservation.user.name }}
                                     </Link>
-                                    <p class="text-muted-foreground text-xs">
+                                    <p class="text-xs text-muted-foreground">
                                         {{ reservation.user?.membership_code }}
                                     </p>
                                 </td>
                                 <td class="max-w-[220px] py-3">
-                                    <p class="truncate font-medium">{{ reservation.book?.title }}</p>
-                                    <p class="text-muted-foreground truncate text-xs">
+                                    <p class="truncate font-medium">
+                                        {{ reservation.book?.title }}
+                                    </p>
+                                    <p
+                                        class="truncate text-xs text-muted-foreground"
+                                    >
                                         {{ reservation.book?.author }}
                                     </p>
                                 </td>
                                 <td class="py-3 text-center">
                                     {{ reservation.position ?? '—' }}
                                 </td>
-                                <td class="text-muted-foreground py-3 text-xs">
+                                <td class="py-3 text-xs text-muted-foreground">
                                     {{ formatDate(reservation.requested_at) }}
                                 </td>
-                                <td class="text-muted-foreground py-3 text-xs">
+                                <td class="py-3 text-xs text-muted-foreground">
                                     {{ formatDate(reservation.expires_at) }}
                                 </td>
                                 <td class="py-3">
@@ -152,12 +174,27 @@ function post(url: string): void {
                                 </td>
                                 <td class="py-3">
                                     <div class="flex justify-end gap-1">
-                                        <template v-if="['pending', 'ready'].includes(reservation.status)">
+                                        <template
+                                            v-if="
+                                                ['pending', 'ready'].includes(
+                                                    reservation.status,
+                                                )
+                                            "
+                                        >
                                             <Button
-                                                v-if="reservation.status === 'pending'"
+                                                v-if="
+                                                    reservation.status ===
+                                                    'pending'
+                                                "
                                                 size="sm"
                                                 :disabled="processing"
-                                                @click="post(approveReservation.url(reservation.id))"
+                                                @click="
+                                                    post(
+                                                        approveReservation.url(
+                                                            reservation.id,
+                                                        ),
+                                                    )
+                                                "
                                             >
                                                 Mark ready
                                             </Button>
@@ -165,12 +202,22 @@ function post(url: string): void {
                                                 size="sm"
                                                 variant="outline"
                                                 :disabled="processing"
-                                                @click="post(rejectReservation.url(reservation.id))"
+                                                @click="
+                                                    post(
+                                                        rejectReservation.url(
+                                                            reservation.id,
+                                                        ),
+                                                    )
+                                                "
                                             >
                                                 Reject
                                             </Button>
                                         </template>
-                                        <span v-else class="text-muted-foreground text-xs">—</span>
+                                        <span
+                                            v-else
+                                            class="text-xs text-muted-foreground"
+                                            >—</span
+                                        >
                                     </div>
                                 </td>
                             </tr>

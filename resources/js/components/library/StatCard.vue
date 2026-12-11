@@ -24,7 +24,9 @@ const tones: Record<string, string> = {
 </script>
 
 <template>
-    <div class="bg-card flex items-center gap-4 rounded-xl border p-4 shadow-sm">
+    <div
+        class="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm"
+    >
         <div
             v-if="icon"
             :class="[
@@ -35,13 +37,18 @@ const tones: Record<string, string> = {
             <component :is="icon" class="size-5" />
         </div>
         <div class="min-w-0">
-            <p class="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">
+            <p
+                class="truncate text-xs font-medium tracking-wide text-muted-foreground uppercase"
+            >
                 {{ title }}
             </p>
             <p class="mt-1 text-2xl leading-none font-semibold tracking-tight">
                 {{ value }}
             </p>
-            <p v-if="description" class="text-muted-foreground mt-1 truncate text-xs">
+            <p
+                v-if="description"
+                class="mt-1 truncate text-xs text-muted-foreground"
+            >
                 {{ description }}
             </p>
         </div>

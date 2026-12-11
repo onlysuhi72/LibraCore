@@ -7,7 +7,10 @@ const props = defineProps<{
 }>();
 
 const maxValue = computed(() =>
-    Math.max(1, ...props.data.flatMap((point) => [point.borrowed, point.returned])),
+    Math.max(
+        1,
+        ...props.data.flatMap((point) => [point.borrowed, point.returned]),
+    ),
 );
 
 function height(value: number): string {
@@ -46,7 +49,9 @@ function height(value: number): string {
                         :title="`${point.returned} returned`"
                     />
                 </div>
-                <span class="text-muted-foreground text-xs">{{ point.label }}</span>
+                <span class="text-xs text-muted-foreground">{{
+                    point.label
+                }}</span>
             </div>
         </div>
     </div>

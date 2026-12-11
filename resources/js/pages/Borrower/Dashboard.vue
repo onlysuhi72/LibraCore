@@ -108,7 +108,9 @@ const user = computed(() => page.props.auth.user as User);
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Currently borrowed</CardTitle>
-                        <CardDescription>Your active loans and due dates.</CardDescription>
+                        <CardDescription
+                            >Your active loans and due dates.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
                         <Link :href="borrowingsIndex()">View all</Link>
@@ -130,7 +132,7 @@ const user = computed(() => page.props.auth.user as User);
                         <li
                             v-for="loan in currentBorrowings"
                             :key="loan.id"
-                            class="bg-muted/40 flex items-center gap-3 rounded-lg border p-3"
+                            class="flex items-center gap-3 rounded-lg border bg-muted/40 p-3"
                         >
                             <BookCover
                                 :src="loan.book.cover_url"
@@ -138,17 +140,25 @@ const user = computed(() => page.props.auth.user as User);
                                 class="h-16 w-11"
                             />
                             <div class="min-w-0 flex-1">
-                                <p class="truncate font-medium">{{ loan.book.title }}</p>
-                                <p class="text-muted-foreground truncate text-sm">
+                                <p class="truncate font-medium">
+                                    {{ loan.book.title }}
+                                </p>
+                                <p
+                                    class="truncate text-sm text-muted-foreground"
+                                >
                                     {{ loan.book.author }}
                                 </p>
-                                <p class="text-muted-foreground mt-1 text-xs">
+                                <p class="mt-1 text-xs text-muted-foreground">
                                     Due {{ formatDate(loan.due_date) }}
-                                    <span v-if="loan.renewal_requested"> · renewal pending</span>
+                                    <span v-if="loan.renewal_requested">
+                                        · renewal pending</span
+                                    >
                                 </p>
                             </div>
                             <StatusBadge
-                                :status="loan.is_overdue ? 'overdue' : loan.status"
+                                :status="
+                                    loan.is_overdue ? 'overdue' : loan.status
+                                "
                                 :label="
                                     loan.is_overdue
                                         ? `${loan.days_late} day${loan.days_late === 1 ? '' : 's'} late`
@@ -164,7 +174,9 @@ const user = computed(() => page.props.auth.user as User);
                 <Card>
                     <CardHeader>
                         <CardTitle>Pending requests</CardTitle>
-                        <CardDescription>Awaiting librarian approval.</CardDescription>
+                        <CardDescription
+                            >Awaiting librarian approval.</CardDescription
+                        >
                     </CardHeader>
                     <CardContent>
                         <EmptyState
@@ -182,7 +194,7 @@ const user = computed(() => page.props.auth.user as User);
                                     <p class="truncate text-sm font-medium">
                                         {{ request.book?.title }}
                                     </p>
-                                    <p class="text-muted-foreground text-xs">
+                                    <p class="text-xs text-muted-foreground">
                                         {{ formatDate(request.requested_at) }}
                                     </p>
                                 </div>
@@ -196,7 +208,9 @@ const user = computed(() => page.props.auth.user as User);
                     <CardHeader class="flex-row items-center justify-between">
                         <div>
                             <CardTitle>Fines</CardTitle>
-                            <CardDescription>Outstanding and recent fines.</CardDescription>
+                            <CardDescription
+                                >Outstanding and recent fines.</CardDescription
+                            >
                         </div>
                         <Button variant="outline" size="sm" as-child>
                             <Link :href="finesIndex()">Details</Link>
@@ -206,17 +220,24 @@ const user = computed(() => page.props.auth.user as User);
                         <p class="text-3xl font-semibold tracking-tight">
                             {{ formatCurrency(stats.outstanding_fines) }}
                         </p>
-                        <p class="text-muted-foreground mt-1 text-xs">Total unpaid balance</p>
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            Total unpaid balance
+                        </p>
                         <ul v-if="fines.length" class="mt-4 space-y-2">
                             <li
                                 v-for="fine in fines"
                                 :key="fine.id"
                                 class="flex items-center justify-between gap-2 text-sm"
                             >
-                                <span class="text-muted-foreground truncate">
-                                    {{ fine.transaction?.book?.title ?? 'Late return' }}
+                                <span class="truncate text-muted-foreground">
+                                    {{
+                                        fine.transaction?.book?.title ??
+                                        'Late return'
+                                    }}
                                 </span>
-                                <span class="shrink-0 font-medium">{{ formatCurrency(fine.amount) }}</span>
+                                <span class="shrink-0 font-medium">{{
+                                    formatCurrency(fine.amount)
+                                }}</span>
                             </li>
                         </ul>
                     </CardContent>
@@ -229,7 +250,9 @@ const user = computed(() => page.props.auth.user as User);
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Reservations</CardTitle>
-                        <CardDescription>Your place in the queue.</CardDescription>
+                        <CardDescription
+                            >Your place in the queue.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
                         <Link :href="reservationsIndex()">Manage</Link>
@@ -251,12 +274,15 @@ const user = computed(() => page.props.auth.user as User);
                                 <p class="truncate text-sm font-medium">
                                     {{ reservation.book?.title }}
                                 </p>
-                                <p class="text-muted-foreground text-xs">
-                                    <template v-if="reservation.status === 'ready'">
+                                <p class="text-xs text-muted-foreground">
+                                    <template
+                                        v-if="reservation.status === 'ready'"
+                                    >
                                         Ready for pickup
                                     </template>
                                     <template v-else>
-                                        Queue position {{ reservation.position ?? '—' }}
+                                        Queue position
+                                        {{ reservation.position ?? '—' }}
                                     </template>
                                 </p>
                             </div>
@@ -272,7 +298,9 @@ const user = computed(() => page.props.auth.user as User);
             <Card>
                 <CardHeader>
                     <CardTitle>Recent activity</CardTitle>
-                    <CardDescription>Your latest borrowing activity.</CardDescription>
+                    <CardDescription
+                        >Your latest borrowing activity.</CardDescription
+                    >
                 </CardHeader>
                 <CardContent>
                     <EmptyState
@@ -286,10 +314,14 @@ const user = computed(() => page.props.auth.user as User);
                             :key="activity.id"
                             class="flex gap-3"
                         >
-                            <span class="mt-1.5 size-2 shrink-0 rounded-full bg-[#90A9B7]" />
+                            <span
+                                class="mt-1.5 size-2 shrink-0 rounded-full bg-[#90A9B7]"
+                            />
                             <div class="min-w-0">
-                                <p class="text-sm leading-snug">{{ activity.description }}</p>
-                                <p class="text-muted-foreground mt-0.5 text-xs">
+                                <p class="text-sm leading-snug">
+                                    {{ activity.description }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
                                     {{ formatDateTime(activity.created_at) }}
                                 </p>
                             </div>
@@ -299,14 +331,22 @@ const user = computed(() => page.props.auth.user as User);
             </Card>
         </div>
 
-        <p v-if="overdue.length" class="flex items-center gap-2 rounded-lg border border-[#C46A56]/40 bg-[#C46A56]/10 px-3 py-2 text-sm">
+        <p
+            v-if="overdue.length"
+            class="flex items-center gap-2 rounded-lg border border-[#C46A56]/40 bg-[#C46A56]/10 px-3 py-2 text-sm"
+        >
             <Clock class="size-4 text-[#C46A56]" />
-            You have {{ overdue.length }} overdue book(s). Please return them to avoid additional fines.
+            You have {{ overdue.length }} overdue book(s). Please return them to
+            avoid additional fines.
         </p>
 
-        <p v-else class="text-muted-foreground flex items-center gap-1.5 text-xs">
+        <p
+            v-else
+            class="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
             <BookOpen class="size-3.5" />
-            Need a book that is unavailable? Reserve it and we will notify you when it is ready.
+            Need a book that is unavailable? Reserve it and we will notify you
+            when it is ready.
         </p>
     </div>
 </template>

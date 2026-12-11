@@ -7,12 +7,7 @@ import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import Pagination from '@/components/library/Pagination.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -61,7 +56,10 @@ function applyFilters(): void {
         {
             search: filters.search || undefined,
             category: filters.category === 'all' ? undefined : filters.category,
-            availability: filters.availability === 'all' ? undefined : filters.availability,
+            availability:
+                filters.availability === 'all'
+                    ? undefined
+                    : filters.availability,
         },
         { preserveState: true, replace: true },
     );
@@ -101,9 +99,14 @@ function resetFilters(): void {
                 </CardTitle>
             </CardHeader>
             <CardContent class="pt-4">
-                <form class="grid gap-3 md:grid-cols-[1fr_200px_180px_auto]" @submit.prevent="applyFilters">
+                <form
+                    class="grid gap-3 md:grid-cols-[1fr_200px_180px_auto]"
+                    @submit.prevent="applyFilters"
+                >
                     <div class="relative">
-                        <Search class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                        <Search
+                            class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                        />
                         <Input
                             v-model="filters.search"
                             class="pl-9"
@@ -111,7 +114,10 @@ function resetFilters(): void {
                         />
                     </div>
 
-                    <Select v-model="filters.category" @update:model-value="applyFilters">
+                    <Select
+                        v-model="filters.category"
+                        @update:model-value="applyFilters"
+                    >
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All categories" />
                         </SelectTrigger>
@@ -127,20 +133,32 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select v-model="filters.availability" @update:model-value="applyFilters">
+                    <Select
+                        v-model="filters.availability"
+                        @update:model-value="applyFilters"
+                    >
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All availability" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All availability</SelectItem>
+                            <SelectItem value="all"
+                                >All availability</SelectItem
+                            >
                             <SelectItem value="available">Available</SelectItem>
-                            <SelectItem value="unavailable">Unavailable</SelectItem>
+                            <SelectItem value="unavailable"
+                                >Unavailable</SelectItem
+                            >
                         </SelectContent>
                     </Select>
 
                     <div class="flex gap-2">
                         <Button type="submit">Apply</Button>
-                        <Button type="button" variant="ghost" @click="resetFilters">Reset</Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            @click="resetFilters"
+                            >Reset</Button
+                        >
                     </div>
                 </form>
             </CardContent>
@@ -160,24 +178,32 @@ function resetFilters(): void {
         </EmptyState>
 
         <template v-else>
-            <div class="bg-card overflow-hidden rounded-xl border shadow-sm">
+            <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[760px] text-sm">
-                        <thead class="bg-muted/50 text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="bg-muted/50 text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="px-4 py-3 font-medium">Book</th>
                                 <th class="px-4 py-3 font-medium">ISBN</th>
                                 <th class="px-4 py-3 font-medium">Category</th>
-                                <th class="px-4 py-3 text-center font-medium">Copies</th>
-                                <th class="px-4 py-3 text-center font-medium">Available</th>
-                                <th class="px-4 py-3 text-right font-medium">Actions</th>
+                                <th class="px-4 py-3 text-center font-medium">
+                                    Copies
+                                </th>
+                                <th class="px-4 py-3 text-center font-medium">
+                                    Available
+                                </th>
+                                <th class="px-4 py-3 text-right font-medium">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
                             <tr
                                 v-for="book in books.data"
                                 :key="book.id"
-                                class="hover:bg-muted/30 transition-colors"
+                                class="transition-colors hover:bg-muted/30"
                             >
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
@@ -187,27 +213,41 @@ function resetFilters(): void {
                                             class="h-14 w-10"
                                         />
                                         <div class="min-w-0">
-                                            <p class="truncate font-medium">{{ book.title }}</p>
-                                            <p class="text-muted-foreground truncate text-xs">
+                                            <p class="truncate font-medium">
+                                                {{ book.title }}
+                                            </p>
+                                            <p
+                                                class="truncate text-xs text-muted-foreground"
+                                            >
                                                 {{ book.author }}
                                             </p>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-muted-foreground px-4 py-3 text-xs">
+                                <td
+                                    class="px-4 py-3 text-xs text-muted-foreground"
+                                >
                                     {{ book.isbn }}
                                 </td>
                                 <td class="px-4 py-3">
-                                    <span class="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs">
-                                        {{ book.category?.name ?? 'Uncategorized' }}
+                                    <span
+                                        class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+                                    >
+                                        {{
+                                            book.category?.name ??
+                                            'Uncategorized'
+                                        }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-center">{{ book.copies_count ?? 0 }}</td>
+                                <td class="px-4 py-3 text-center">
+                                    {{ book.copies_count ?? 0 }}
+                                </td>
                                 <td class="px-4 py-3 text-center">
                                     <span
                                         class="font-medium"
                                         :class="
-                                            (book.available_copies_count ?? 0) > 0
+                                            (book.available_copies_count ?? 0) >
+                                            0
                                                 ? 'text-[#57703a]'
                                                 : 'text-[#B4533F]'
                                         "
@@ -217,11 +257,23 @@ function resetFilters(): void {
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex justify-end gap-1">
-                                        <Button variant="ghost" size="sm" as-child>
-                                            <Link :href="showBook(book.id)">View</Link>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            as-child
+                                        >
+                                            <Link :href="showBook(book.id)"
+                                                >View</Link
+                                            >
                                         </Button>
-                                        <Button variant="ghost" size="sm" as-child>
-                                            <Link :href="editBook(book.id)">Edit</Link>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            as-child
+                                        >
+                                            <Link :href="editBook(book.id)"
+                                                >Edit</Link
+                                            >
                                         </Button>
                                     </div>
                                 </td>

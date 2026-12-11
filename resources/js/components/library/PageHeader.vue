@@ -6,12 +6,14 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div
+        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+    >
         <div>
             <h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
                 {{ title }}
             </h1>
-            <p v-if="description" class="text-muted-foreground mt-1 text-sm">
+            <p v-if="description" class="mt-1 text-sm text-muted-foreground">
                 {{ description }}
             </p>
         </div>

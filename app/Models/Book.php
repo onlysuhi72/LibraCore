@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Storage;
  * @property int|null $publication_year
  * @property string|null $description
  * @property string|null $cover_image
+ * @property-read int|null $copies_count
+ * @property-read int|null $available_copies_count
+ * @property-read int|null $borrowed_copies_count
+ * @property-read int|null $borrow_count
  */
 #[Fillable([
     'category_id',
@@ -79,6 +83,9 @@ class Book extends Model
         return $this->copies()->where('status', 'available');
     }
 
+    /**
+     * @return Attribute<string|null, never>
+     */
     protected function coverUrl(): Attribute
     {
         return Attribute::get(

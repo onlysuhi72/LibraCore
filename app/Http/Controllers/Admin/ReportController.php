@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
 use App\Enums\FineStatus;
 use App\Http\Controllers\Controller;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -77,8 +79,13 @@ class ReportController extends Controller
                 ->where('role', 'borrower')
                 ->withCount([
                     'borrowings as total_loans',
-                    'borrowings as active_loans' => fn (Builder $query) => $query->active(),
-                    'borrowings as overdue_loans' => fn (Builder $query) => $query->overdue(),
+                    'borrowings as active_loans' => fn (Builder $query) => $query->whereIn('status', [
+                        BorrowingStatus::Approved,
+                        BorrowingStatus::Overdue,
+                    ]),
+                    'borrowings as overdue_loans' => fn (Builder $query) => $query
+                        ->whereIn('status', [BorrowingStatus::Approved, BorrowingStatus::Overdue])
+                        ->whereDate('due_date', '<', today()),
                 ])
                 ->orderByDesc('total_loans')
                 ->limit(10)
@@ -93,6 +100,11 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($type): void {
             $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                throw new RuntimeException('Unable to open the report output stream.');
+            }
+
             fwrite($handle, "\xEF\xBB\xBF");
 
             match ($type) {
@@ -118,13 +130,13 @@ class ReportController extends Controller
             ->with('category:id,name')
             ->withCount([
                 'copies',
-                'copies as available_copies_count' => fn (Builder $query) => $query->available(),
+                'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
             ])
             ->orderBy('title')
             ->chunk(200, function ($books) use ($handle): void {
                 foreach ($books as $book) {
                     fputcsv($handle, [
-                        $book->category?->name ?? 'Uncategorized',
+                        $book->category->name ?? 'Uncategorized',
                         $book->title,
                         $book->isbn,
                         $book->author,
@@ -195,7 +207,10 @@ class ReportController extends Controller
             ->where('role', 'borrower')
             ->withCount([
                 'borrowings as total_loans',
-                'borrowings as active_loans' => fn (Builder $query) => $query->active(),
+                'borrowings as active_loans' => fn (Builder $query) => $query->whereIn('status', [
+                    BorrowingStatus::Approved,
+                    BorrowingStatus::Overdue,
+                ]),
             ])
             ->withSum([
                 'fines as unpaid_total' => fn (Builder $query) => $query->where('status', 'unpaid'),

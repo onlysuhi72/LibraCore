@@ -9,12 +9,7 @@ import Pagination from '@/components/library/Pagination.vue';
 import StatCard from '@/components/library/StatCard.vue';
 import StatusBadge from '@/components/library/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
@@ -67,7 +62,11 @@ function applySearch(): void {
 
 function post(url: string): void {
     processing.value = true;
-    router.post(url, {}, { preserveScroll: true, onFinish: () => (processing.value = false) });
+    router.post(
+        url,
+        {},
+        { preserveScroll: true, onFinish: () => (processing.value = false) },
+    );
 }
 
 function confirmPay(): void {
@@ -76,13 +75,17 @@ function confirmPay(): void {
     }
 
     processing.value = true;
-    router.post(payFine.url(payTarget.value.id), {}, {
-        preserveScroll: true,
-        onFinish: () => {
-            processing.value = false;
-            payTarget.value = null;
+    router.post(
+        payFine.url(payTarget.value.id),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                processing.value = false;
+                payTarget.value = null;
+            },
         },
-    });
+    );
 }
 
 function confirmWaive(): void {
@@ -91,13 +94,17 @@ function confirmWaive(): void {
     }
 
     processing.value = true;
-    router.post(waiveFine.url(waiveTarget.value.id), {}, {
-        preserveScroll: true,
-        onFinish: () => {
-            processing.value = false;
-            waiveTarget.value = null;
+    router.post(
+        waiveFine.url(waiveTarget.value.id),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                processing.value = false;
+                waiveTarget.value = null;
+            },
         },
-    });
+    );
 }
 </script>
 
@@ -135,8 +142,10 @@ function confirmWaive(): void {
         </div>
 
         <Card>
-            <CardHeader class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="bg-muted flex rounded-lg p-1">
+            <CardHeader
+                class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div class="flex rounded-lg bg-muted p-1">
                     <button
                         v-for="tab in tabs"
                         :key="tab.key"
@@ -153,7 +162,10 @@ function confirmWaive(): void {
                 </div>
 
                 <form class="w-full sm:max-w-xs" @submit.prevent="applySearch">
-                    <Input v-model="search.value" placeholder="Search borrower…" />
+                    <Input
+                        v-model="search.value"
+                        placeholder="Search borrower…"
+                    />
                 </form>
             </CardHeader>
 
@@ -166,15 +178,23 @@ function confirmWaive(): void {
                 />
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[720px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Borrower</th>
                                 <th class="pb-2 font-medium">Book</th>
-                                <th class="pb-2 text-center font-medium">Days late</th>
-                                <th class="pb-2 text-right font-medium">Amount</th>
+                                <th class="pb-2 text-center font-medium">
+                                    Days late
+                                </th>
+                                <th class="pb-2 text-right font-medium">
+                                    Amount
+                                </th>
                                 <th class="pb-2 font-medium">Assessed</th>
                                 <th class="pb-2 font-medium">Status</th>
-                                <th class="pb-2 text-right font-medium">Actions</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
@@ -187,27 +207,41 @@ function confirmWaive(): void {
                                     >
                                         {{ fine.user.name }}
                                     </Link>
-                                    <p class="text-muted-foreground text-xs">
+                                    <p class="text-xs text-muted-foreground">
                                         {{ fine.user?.membership_code }}
                                     </p>
                                 </td>
                                 <td class="max-w-[220px] py-3">
-                                    <p class="truncate">{{ fine.transaction?.book?.title ?? '—' }}</p>
+                                    <p class="truncate">
+                                        {{
+                                            fine.transaction?.book?.title ?? '—'
+                                        }}
+                                    </p>
                                 </td>
-                                <td class="py-3 text-center">{{ fine.days_late }}</td>
+                                <td class="py-3 text-center">
+                                    {{ fine.days_late }}
+                                </td>
                                 <td class="py-3 text-right font-medium">
                                     {{ formatCurrency(fine.amount) }}
                                 </td>
-                                <td class="text-muted-foreground py-3 text-xs">
+                                <td class="py-3 text-xs text-muted-foreground">
                                     {{ formatDate(fine.assessed_at) }}
                                 </td>
                                 <td class="py-3">
-                                    <StatusBadge :status="fine.status" :label="fine.status" />
+                                    <StatusBadge
+                                        :status="fine.status"
+                                        :label="fine.status"
+                                    />
                                 </td>
                                 <td class="py-3">
                                     <div class="flex justify-end gap-1">
-                                        <template v-if="fine.status === 'unpaid'">
-                                            <Button size="sm" @click="payTarget = fine">
+                                        <template
+                                            v-if="fine.status === 'unpaid'"
+                                        >
+                                            <Button
+                                                size="sm"
+                                                @click="payTarget = fine"
+                                            >
                                                 Record payment
                                             </Button>
                                             <Button
@@ -218,8 +252,15 @@ function confirmWaive(): void {
                                                 Waive
                                             </Button>
                                         </template>
-                                        <span v-else class="text-muted-foreground text-xs">
-                                            {{ fine.paid_at ? formatDate(fine.paid_at) : '—' }}
+                                        <span
+                                            v-else
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{
+                                                fine.paid_at
+                                                    ? formatDate(fine.paid_at)
+                                                    : '—'
+                                            }}
                                         </span>
                                     </div>
                                 </td>
@@ -228,7 +269,11 @@ function confirmWaive(): void {
                     </table>
                 </div>
 
-                <Pagination v-if="fines.data.length > 0" :paginator="fines" class="mt-4" />
+                <Pagination
+                    v-if="fines.data.length > 0"
+                    :paginator="fines"
+                    class="mt-4"
+                />
             </CardContent>
         </Card>
     </div>

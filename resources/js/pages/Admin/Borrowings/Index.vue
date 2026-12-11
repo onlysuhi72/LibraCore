@@ -9,12 +9,7 @@ import PageHeader from '@/components/library/PageHeader.vue';
 import Pagination from '@/components/library/Pagination.vue';
 import StatusBadge from '@/components/library/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -93,7 +88,11 @@ function applySearch(): void {
 
 function post(url: string): void {
     processing.value = true;
-    router.post(url, {}, { preserveScroll: true, onFinish: () => (processing.value = false) });
+    router.post(
+        url,
+        {},
+        { preserveScroll: true, onFinish: () => (processing.value = false) },
+    );
 }
 
 function approve(transaction: Borrowing): void {
@@ -130,13 +129,17 @@ function confirmReturn(): void {
     }
 
     processing.value = true;
-    router.post(returnMethod.url(returnTarget.value.id), {}, {
-        preserveScroll: true,
-        onFinish: () => {
-            processing.value = false;
-            returnTarget.value = null;
+    router.post(
+        returnMethod.url(returnTarget.value.id),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                processing.value = false;
+                returnTarget.value = null;
+            },
         },
-    });
+    );
 }
 </script>
 
@@ -150,8 +153,10 @@ function confirmReturn(): void {
         />
 
         <Card>
-            <CardHeader class="flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="bg-muted flex flex-wrap rounded-lg p-1">
+            <CardHeader
+                class="flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+            >
+                <div class="flex flex-wrap rounded-lg bg-muted p-1">
                     <button
                         v-for="item in tabs"
                         :key="item.key"
@@ -177,8 +182,13 @@ function confirmReturn(): void {
                     </button>
                 </div>
 
-                <form class="relative w-full lg:max-w-xs" @submit.prevent="applySearch">
-                    <Search class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                <form
+                    class="relative w-full lg:max-w-xs"
+                    @submit.prevent="applySearch"
+                >
+                    <Search
+                        class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
                     <Input
                         v-model="search.value"
                         class="pl-9"
@@ -197,7 +207,9 @@ function confirmReturn(): void {
 
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[860px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Borrower</th>
                                 <th class="pb-2 font-medium">Book</th>
@@ -205,44 +217,65 @@ function confirmReturn(): void {
                                 <th class="pb-2 font-medium">Dates</th>
                                 <th class="pb-2 font-medium">Status</th>
                                 <th class="pb-2 font-medium">Fine</th>
-                                <th class="pb-2 text-right font-medium">Actions</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
-                            <tr v-for="transaction in transactions.data" :key="transaction.id">
+                            <tr
+                                v-for="transaction in transactions.data"
+                                :key="transaction.id"
+                            >
                                 <td class="py-3">
                                     <Link
                                         v-if="transaction.user"
-                                        :href="showBorrower(transaction.user.id)"
+                                        :href="
+                                            showBorrower(transaction.user.id)
+                                        "
                                         class="font-medium hover:underline"
                                     >
                                         {{ transaction.user.name }}
                                     </Link>
-                                    <p class="text-muted-foreground text-xs">
+                                    <p class="text-xs text-muted-foreground">
                                         {{ transaction.user?.membership_code }}
                                     </p>
                                 </td>
                                 <td class="max-w-[200px] py-3">
-                                    <p class="truncate font-medium">{{ transaction.book?.title }}</p>
-                                    <p class="text-muted-foreground truncate text-xs">
+                                    <p class="truncate font-medium">
+                                        {{ transaction.book?.title }}
+                                    </p>
+                                    <p
+                                        class="truncate text-xs text-muted-foreground"
+                                    >
                                         {{ transaction.book?.author }}
                                     </p>
                                 </td>
-                                <td class="text-muted-foreground py-3 text-xs">
+                                <td class="py-3 text-xs text-muted-foreground">
                                     {{ transaction.copy?.copy_code ?? '—' }}
                                 </td>
-                                <td class="text-muted-foreground py-3 text-xs">
+                                <td class="py-3 text-xs text-muted-foreground">
                                     <p v-if="transaction.borrowed_at">
-                                        Out {{ formatDate(transaction.borrowed_at) }}
+                                        Out
+                                        {{
+                                            formatDate(transaction.borrowed_at)
+                                        }}
                                     </p>
                                     <p v-if="transaction.due_date">
-                                        Due {{ formatDate(transaction.due_date) }}
+                                        Due
+                                        {{ formatDate(transaction.due_date) }}
                                     </p>
                                     <p v-if="transaction.returned_at">
-                                        In {{ formatDate(transaction.returned_at) }}
+                                        In
+                                        {{
+                                            formatDate(transaction.returned_at)
+                                        }}
                                     </p>
                                     <p v-if="transaction.status === 'pending'">
-                                        Requested {{ formatDate(transaction.requested_at) }}
+                                        Requested
+                                        {{
+                                            formatDate(transaction.requested_at)
+                                        }}
                                     </p>
                                 </td>
                                 <td class="py-3">
@@ -265,14 +298,30 @@ function confirmReturn(): void {
                                 </td>
                                 <td class="py-3 text-sm">
                                     <span v-if="transaction.fine">
-                                        {{ formatCurrency(transaction.fine.amount) }}
+                                        {{
+                                            formatCurrency(
+                                                transaction.fine.amount,
+                                            )
+                                        }}
                                     </span>
-                                    <span v-else class="text-muted-foreground">—</span>
+                                    <span v-else class="text-muted-foreground"
+                                        >—</span
+                                    >
                                 </td>
                                 <td class="py-3">
-                                    <div class="flex flex-wrap justify-end gap-1">
-                                        <template v-if="transaction.status === 'pending'">
-                                            <Button size="sm" :disabled="processing" @click="approve(transaction)">
+                                    <div
+                                        class="flex flex-wrap justify-end gap-1"
+                                    >
+                                        <template
+                                            v-if="
+                                                transaction.status === 'pending'
+                                            "
+                                        >
+                                            <Button
+                                                size="sm"
+                                                :disabled="processing"
+                                                @click="approve(transaction)"
+                                            >
                                                 Approve
                                             </Button>
                                             <Button
@@ -285,20 +334,39 @@ function confirmReturn(): void {
                                             </Button>
                                         </template>
 
-                                        <template v-else-if="['approved', 'overdue'].includes(transaction.status)">
+                                        <template
+                                            v-else-if="
+                                                [
+                                                    'approved',
+                                                    'overdue',
+                                                ].includes(transaction.status)
+                                            "
+                                        >
                                             <Button
                                                 size="sm"
                                                 :disabled="processing"
-                                                @click="returnTarget = transaction"
+                                                @click="
+                                                    returnTarget = transaction
+                                                "
                                             >
                                                 Return
                                             </Button>
-                                            <template v-if="transaction.renewal_requested">
+                                            <template
+                                                v-if="
+                                                    transaction.renewal_requested
+                                                "
+                                            >
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
                                                     :disabled="processing"
-                                                    @click="post(approveRenewal.url(transaction.id))"
+                                                    @click="
+                                                        post(
+                                                            approveRenewal.url(
+                                                                transaction.id,
+                                                            ),
+                                                        )
+                                                    "
                                                 >
                                                     Approve renewal
                                                 </Button>
@@ -306,14 +374,24 @@ function confirmReturn(): void {
                                                     size="sm"
                                                     variant="ghost"
                                                     :disabled="processing"
-                                                    @click="post(rejectRenewal.url(transaction.id))"
+                                                    @click="
+                                                        post(
+                                                            rejectRenewal.url(
+                                                                transaction.id,
+                                                            ),
+                                                        )
+                                                    "
                                                 >
                                                     Decline
                                                 </Button>
                                             </template>
                                         </template>
 
-                                        <span v-else class="text-muted-foreground text-xs">No actions</span>
+                                        <span
+                                            v-else
+                                            class="text-xs text-muted-foreground"
+                                            >No actions</span
+                                        >
                                     </div>
                                 </td>
                             </tr>
@@ -321,17 +399,26 @@ function confirmReturn(): void {
                     </table>
                 </div>
 
-                <Pagination v-if="transactions.data.length > 0" :paginator="transactions" class="mt-4" />
+                <Pagination
+                    v-if="transactions.data.length > 0"
+                    :paginator="transactions"
+                    class="mt-4"
+                />
             </CardContent>
         </Card>
     </div>
 
-    <Dialog :open="rejectTarget !== null" @update:open="(open) => (!open ? (rejectTarget = null) : null)">
+    <Dialog
+        :open="rejectTarget !== null"
+        @update:open="(open) => (!open ? (rejectTarget = null) : null)"
+    >
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Reject request</DialogTitle>
                 <DialogDescription>
-                    {{ rejectTarget?.user?.name }} requested “{{ rejectTarget?.book?.title }}”.
+                    {{ rejectTarget?.user?.name }} requested “{{
+                        rejectTarget?.book?.title
+                    }}”.
                 </DialogDescription>
             </DialogHeader>
 
@@ -340,14 +427,20 @@ function confirmReturn(): void {
                     id="reason"
                     v-model="rejectReason"
                     rows="3"
-                    class="border-input focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     placeholder="Let the borrower know why the request was declined."
                 />
             </Field>
 
             <DialogFooter>
-                <Button variant="outline" @click="rejectTarget = null">Cancel</Button>
-                <Button variant="destructive" :disabled="processing" @click="confirmReject">
+                <Button variant="outline" @click="rejectTarget = null"
+                    >Cancel</Button
+                >
+                <Button
+                    variant="destructive"
+                    :disabled="processing"
+                    @click="confirmReject"
+                >
                     Reject request
                 </Button>
             </DialogFooter>

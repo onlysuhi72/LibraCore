@@ -55,7 +55,9 @@ const highlights = [
     <Head title="Welcome" />
 
     <div class="min-h-screen bg-[#f7f5f0] text-[#272727]">
-        <header class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6">
+        <header
+            class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6"
+        >
             <div class="flex items-center gap-3">
                 <div
                     class="flex size-10 items-center justify-center rounded-xl bg-[#272727] text-[#EFD09E]"
@@ -63,8 +65,12 @@ const highlights = [
                     <AppLogoIcon class="size-6 fill-current" />
                 </div>
                 <div class="leading-tight">
-                    <p class="text-lg font-semibold tracking-tight">LibraCore</p>
-                    <p class="text-xs text-[#6b675f]">Library management system</p>
+                    <p class="text-lg font-semibold tracking-tight">
+                        LibraCore
+                    </p>
+                    <p class="text-xs text-[#6b675f]">
+                        Library management system
+                    </p>
                 </div>
             </div>
 
@@ -79,7 +85,9 @@ const highlights = [
         </header>
 
         <main class="mx-auto w-full max-w-6xl px-6 pb-16">
-            <section class="grid items-center gap-12 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+            <section
+                class="grid items-center gap-12 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:py-20"
+            >
                 <div>
                     <span
                         class="inline-flex items-center gap-2 rounded-full border border-[#D4AA7D]/50 bg-[#D4AA7D]/15 px-3 py-1 text-xs font-medium text-[#8a6234]"
@@ -94,15 +102,19 @@ const highlights = [
                         Your library, organized from shelf to reader.
                     </h1>
 
-                    <p class="mt-5 max-w-xl text-base leading-relaxed text-[#6b675f] sm:text-lg">
-                        LibraCore brings the catalog, physical copies, borrowing requests,
-                        reservations, fines, and reporting together in one clean workspace for
-                        librarians and borrowers.
+                    <p
+                        class="mt-5 max-w-xl text-base leading-relaxed text-[#6b675f] sm:text-lg"
+                    >
+                        LibraCore brings the catalog, physical copies, borrowing
+                        requests, reservations, fines, and reporting together in
+                        one clean workspace for librarians and borrowers.
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-3">
                         <Button size="lg" as-child>
-                            <Link :href="register()">Borrow your first book</Link>
+                            <Link :href="register()"
+                                >Borrow your first book</Link
+                            >
                         </Button>
                         <Button size="lg" variant="outline" as-child>
                             <Link :href="login()">Staff sign in</Link>
@@ -115,7 +127,9 @@ const highlights = [
                             :key="highlight"
                             class="flex items-center gap-2"
                         >
-                            <CheckCircle2 class="size-4 shrink-0 text-[#5c6b3a]" />
+                            <CheckCircle2
+                                class="size-4 shrink-0 text-[#5c6b3a]"
+                            />
                             {{ highlight }}
                         </li>
                     </ul>
@@ -134,8 +148,12 @@ const highlights = [
                     >
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-semibold">Library overview</p>
-                                <p class="text-xs text-[#6b675f]">Today at a glance</p>
+                                <p class="text-sm font-semibold">
+                                    Library overview
+                                </p>
+                                <p class="text-xs text-[#6b675f]">
+                                    Today at a glance
+                                </p>
                             </div>
                             <span
                                 class="rounded-full bg-[#D2D8B3] px-2.5 py-1 text-[11px] font-medium text-[#33401f]"
@@ -146,45 +164,66 @@ const highlights = [
 
                         <div class="mt-4 grid grid-cols-2 gap-3">
                             <div class="rounded-xl bg-[#EFEDE6] p-4">
-                                <p class="text-xs font-medium tracking-wide text-[#6b675f] uppercase">
+                                <p
+                                    class="text-xs font-medium tracking-wide text-[#6b675f] uppercase"
+                                >
                                     Books on loan
                                 </p>
                                 <p class="mt-2 text-2xl font-semibold">128</p>
-                                <p class="text-xs text-[#6b675f]">across the collection</p>
+                                <p class="text-xs text-[#6b675f]">
+                                    across the collection
+                                </p>
                             </div>
                             <div class="rounded-xl bg-[#EFD09E]/40 p-4">
-                                <p class="text-xs font-medium tracking-wide text-[#6b675f] uppercase">
+                                <p
+                                    class="text-xs font-medium tracking-wide text-[#6b675f] uppercase"
+                                >
                                     Pending requests
                                 </p>
                                 <p class="mt-2 text-2xl font-semibold">9</p>
-                                <p class="text-xs text-[#6b675f]">awaiting review</p>
+                                <p class="text-xs text-[#6b675f]">
+                                    awaiting review
+                                </p>
                             </div>
                             <div class="rounded-xl bg-[#D2D8B3]/50 p-4">
-                                <p class="text-xs font-medium tracking-wide text-[#6b675f] uppercase">
+                                <p
+                                    class="text-xs font-medium tracking-wide text-[#6b675f] uppercase"
+                                >
                                     Available copies
                                 </p>
                                 <p class="mt-2 text-2xl font-semibold">342</p>
-                                <p class="text-xs text-[#6b675f]">ready to borrow</p>
+                                <p class="text-xs text-[#6b675f]">
+                                    ready to borrow
+                                </p>
                             </div>
                             <div class="rounded-xl bg-[#90A9B7]/25 p-4">
-                                <p class="text-xs font-medium tracking-wide text-[#6b675f] uppercase">
+                                <p
+                                    class="text-xs font-medium tracking-wide text-[#6b675f] uppercase"
+                                >
                                     Reservations
                                 </p>
                                 <p class="mt-2 text-2xl font-semibold">14</p>
-                                <p class="text-xs text-[#6b675f]">in the queue</p>
+                                <p class="text-xs text-[#6b675f]">
+                                    in the queue
+                                </p>
                             </div>
                         </div>
 
-                        <div class="mt-4 flex items-center gap-3 rounded-xl border border-[#e3dfd5] p-3">
+                        <div
+                            class="mt-4 flex items-center gap-3 rounded-xl border border-[#e3dfd5] p-3"
+                        >
                             <div
                                 class="flex size-9 items-center justify-center rounded-lg bg-[#272727] text-[#EFD09E]"
                             >
                                 <ShieldCheck class="size-4" />
                             </div>
                             <div class="min-w-0">
-                                <p class="text-sm font-medium">Every copy accounted for</p>
+                                <p class="text-sm font-medium">
+                                    Every copy accounted for
+                                </p>
                                 <p class="text-xs text-[#6b675f]">
-                                    Unique IDs, shelf locations, and availability updated automatically.
+                                    Unique IDs, shelf locations, and
+                                    availability updated automatically.
                                 </p>
                             </div>
                         </div>
@@ -219,7 +258,8 @@ const highlights = [
                         Ready to open the shelves?
                     </p>
                     <p class="mt-1 text-sm text-[#EFEDE6]/70">
-                        Sign in to manage the library or browse the catalog as a borrower.
+                        Sign in to manage the library or browse the catalog as a
+                        borrower.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -244,7 +284,10 @@ const highlights = [
             <div
                 class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-[#6b675f] sm:flex-row"
             >
-                <p>© {{ new Date().getFullYear() }} LibraCore. Library management made simple.</p>
+                <p>
+                    © {{ new Date().getFullYear() }} LibraCore. Library
+                    management made simple.
+                </p>
                 <div class="flex items-center gap-2">
                     <span class="size-2.5 rounded-full bg-[#272727]" />
                     <span class="size-2.5 rounded-full bg-[#D4AA7D]" />

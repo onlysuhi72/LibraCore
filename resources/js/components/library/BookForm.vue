@@ -33,7 +33,9 @@ const form = useForm({
     title: props.book?.title ?? '',
     isbn: props.book?.isbn ?? '',
     author: props.book?.author ?? '',
-    category_id: props.book?.category_id ? String(props.book.category_id) : 'none',
+    category_id: props.book?.category_id
+        ? String(props.book.category_id)
+        : 'none',
     publisher: props.book?.publisher ?? '',
     publication_year: props.book?.publication_year
         ? String(props.book.publication_year)
@@ -43,7 +45,9 @@ const form = useForm({
 });
 
 const preview = computed(() =>
-    form.cover_image ? URL.createObjectURL(form.cover_image) : (props.book?.cover_url ?? null),
+    form.cover_image
+        ? URL.createObjectURL(form.cover_image)
+        : (props.book?.cover_url ?? null),
 );
 
 function onCoverChange(event: Event): void {
@@ -75,7 +79,7 @@ function submit(): void {
             <div class="grid gap-1.5">
                 <label
                     for="cover_image"
-                    class="text-muted-foreground text-xs font-medium"
+                    class="text-xs font-medium text-muted-foreground"
                 >
                     Cover image
                 </label>
@@ -86,10 +90,13 @@ function submit(): void {
                     class="text-xs"
                     @change="onCoverChange"
                 />
-                <p class="text-muted-foreground text-[11px]">
+                <p class="text-[11px] text-muted-foreground">
                     JPG, PNG or WebP up to 4 MB.
                 </p>
-                <p v-if="form.errors.cover_image" class="text-destructive text-xs">
+                <p
+                    v-if="form.errors.cover_image"
+                    class="text-xs text-destructive"
+                >
                     {{ form.errors.cover_image }}
                 </p>
             </div>
@@ -98,18 +105,37 @@ function submit(): void {
         <div class="grid gap-5">
             <div class="grid gap-5 sm:grid-cols-2">
                 <Field label="Title" for="title" :error="form.errors.title">
-                    <Input id="title" v-model="form.title" required placeholder="Book title" />
+                    <Input
+                        id="title"
+                        v-model="form.title"
+                        required
+                        placeholder="Book title"
+                    />
                 </Field>
 
                 <Field label="ISBN" for="isbn" :error="form.errors.isbn">
-                    <Input id="isbn" v-model="form.isbn" required placeholder="978-0-00-000000-0" />
+                    <Input
+                        id="isbn"
+                        v-model="form.isbn"
+                        required
+                        placeholder="978-0-00-000000-0"
+                    />
                 </Field>
 
                 <Field label="Author" for="author" :error="form.errors.author">
-                    <Input id="author" v-model="form.author" required placeholder="Author name" />
+                    <Input
+                        id="author"
+                        v-model="form.author"
+                        required
+                        placeholder="Author name"
+                    />
                 </Field>
 
-                <Field label="Category" for="category_id" :error="form.errors.category_id">
+                <Field
+                    label="Category"
+                    for="category_id"
+                    :error="form.errors.category_id"
+                >
                     <Select v-model="form.category_id">
                         <SelectTrigger id="category_id" class="w-full">
                             <SelectValue placeholder="Uncategorized" />
@@ -127,8 +153,16 @@ function submit(): void {
                     </Select>
                 </Field>
 
-                <Field label="Publisher" for="publisher" :error="form.errors.publisher">
-                    <Input id="publisher" v-model="form.publisher" placeholder="Publisher" />
+                <Field
+                    label="Publisher"
+                    for="publisher"
+                    :error="form.errors.publisher"
+                >
+                    <Input
+                        id="publisher"
+                        v-model="form.publisher"
+                        placeholder="Publisher"
+                    />
                 </Field>
 
                 <Field
@@ -157,7 +191,7 @@ function submit(): void {
                     id="description"
                     v-model="form.description"
                     rows="5"
-                    class="border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-28 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                    class="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     placeholder="What is this book about?"
                 />
             </Field>

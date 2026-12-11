@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BookRequest;
@@ -29,7 +30,7 @@ class BookController extends Controller
             ->with('category:id,name')
             ->withCount([
                 'copies',
-                'copies as available_copies_count' => fn (Builder $query) => $query->available(),
+                'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
             ])
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $query) => $query
@@ -91,8 +92,8 @@ class BookController extends Controller
         $book->load('category:id,name');
         $book->loadCount([
             'copies',
-            'copies as available_copies_count' => fn (Builder $query) => $query->available(),
-            'copies as borrowed_copies_count' => fn (Builder $query) => $query->where('status', 'borrowed'),
+            'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
+            'copies as borrowed_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Borrowed),
         ]);
 
         return Inertia::render('Admin/Books/Show', [

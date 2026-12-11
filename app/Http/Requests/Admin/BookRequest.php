@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Book;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ class BookRequest extends FormRequest
                 'required',
                 'string',
                 'max:32',
-                Rule::unique('books', 'isbn')->ignore($book?->id),
+                Rule::unique('books', 'isbn')->ignore($book instanceof Book ? $book : null),
             ],
             'author' => ['required', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],

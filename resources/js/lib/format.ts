@@ -36,7 +36,9 @@ export function formatDateTime(value?: string | null): string {
     }).format(date);
 }
 
-export function formatCurrency(value: string | number | null | undefined): string {
+export function formatCurrency(
+    value: string | number | null | undefined,
+): string {
     const amount = Number(value ?? 0);
 
     return new Intl.NumberFormat('en-PH', {
@@ -46,6 +48,8 @@ export function formatCurrency(value: string | number | null | undefined): strin
     }).format(Number.isNaN(amount) ? 0 : amount);
 }
 
-export function formatNumber(value: number | string | null | undefined): string {
+export function formatNumber(
+    value: number | string | null | undefined,
+): string {
     return new Intl.NumberFormat('en-US').format(Number(value ?? 0));
 }

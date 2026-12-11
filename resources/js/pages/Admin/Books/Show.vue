@@ -47,7 +47,11 @@ import {
     index as booksIndex,
     show as showBook,
 } from '@/routes/admin/books';
-import { destroy as destroyCopy, store as storeCopy, update as updateCopy } from '@/routes/admin/copies';
+import {
+    destroy as destroyCopy,
+    store as storeCopy,
+    update as updateCopy,
+} from '@/routes/admin/copies';
 import type { Book, BookCopy, Borrowing } from '@/types';
 
 defineOptions({
@@ -169,7 +173,9 @@ function deleteBook(): void {
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between gap-3">
                             <span class="text-muted-foreground">ISBN</span>
-                            <span class="text-right font-medium">{{ book.isbn }}</span>
+                            <span class="text-right font-medium">{{
+                                book.isbn
+                            }}</span>
                         </div>
                         <div class="flex justify-between gap-3">
                             <span class="text-muted-foreground">Category</span>
@@ -179,7 +185,9 @@ function deleteBook(): void {
                         </div>
                         <div class="flex justify-between gap-3">
                             <span class="text-muted-foreground">Publisher</span>
-                            <span class="text-right font-medium">{{ book.publisher ?? '—' }}</span>
+                            <span class="text-right font-medium">{{
+                                book.publisher ?? '—'
+                            }}</span>
                         </div>
                         <div class="flex justify-between gap-3">
                             <span class="text-muted-foreground">Year</span>
@@ -218,7 +226,9 @@ function deleteBook(): void {
                         <CardTitle>Description</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p class="text-muted-foreground text-sm leading-relaxed">
+                        <p
+                            class="text-sm leading-relaxed text-muted-foreground"
+                        >
                             {{ book.description || 'No description provided.' }}
                         </p>
                     </CardContent>
@@ -229,7 +239,8 @@ function deleteBook(): void {
                         <div>
                             <CardTitle>Physical copies</CardTitle>
                             <CardDescription>
-                                Each copy has a unique identifier and shelf location.
+                                Each copy has a unique identifier and shelf
+                                location.
                             </CardDescription>
                         </div>
                         <Button size="sm" @click="openCreateCopy">
@@ -245,26 +256,40 @@ function deleteBook(): void {
                         />
                         <div v-else class="overflow-x-auto">
                             <table class="w-full min-w-[520px] text-sm">
-                                <thead class="text-muted-foreground text-left text-xs uppercase">
+                                <thead
+                                    class="text-left text-xs text-muted-foreground uppercase"
+                                >
                                     <tr>
-                                        <th class="pb-2 font-medium">Copy ID</th>
+                                        <th class="pb-2 font-medium">
+                                            Copy ID
+                                        </th>
                                         <th class="pb-2 font-medium">Shelf</th>
-                                        <th class="pb-2 font-medium">Condition</th>
+                                        <th class="pb-2 font-medium">
+                                            Condition
+                                        </th>
                                         <th class="pb-2 font-medium">Status</th>
-                                        <th class="pb-2 text-right font-medium">Actions</th>
+                                        <th class="pb-2 text-right font-medium">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y">
                                     <tr v-for="copy in copies" :key="copy.id">
-                                        <td class="py-2.5 font-medium">{{ copy.copy_code }}</td>
-                                        <td class="text-muted-foreground py-2.5">
+                                        <td class="py-2.5 font-medium">
+                                            {{ copy.copy_code }}
+                                        </td>
+                                        <td
+                                            class="py-2.5 text-muted-foreground"
+                                        >
                                             {{ copy.shelf_location ?? '—' }}
                                         </td>
                                         <td class="py-2.5">
                                             <StatusBadge
                                                 :status="copy.condition"
                                                 :label="
-                                                    copy.condition.charAt(0).toUpperCase() +
+                                                    copy.condition
+                                                        .charAt(0)
+                                                        .toUpperCase() +
                                                     copy.condition.slice(1)
                                                 "
                                             />
@@ -273,7 +298,9 @@ function deleteBook(): void {
                                             <StatusBadge
                                                 :status="copy.status"
                                                 :label="
-                                                    copy.status.charAt(0).toUpperCase() +
+                                                    copy.status
+                                                        .charAt(0)
+                                                        .toUpperCase() +
                                                     copy.status.slice(1)
                                                 "
                                             />
@@ -307,7 +334,10 @@ function deleteBook(): void {
                 <Card>
                     <CardHeader>
                         <CardTitle>Recent transactions</CardTitle>
-                        <CardDescription>Latest borrowing activity for this title.</CardDescription>
+                        <CardDescription
+                            >Latest borrowing activity for this
+                            title.</CardDescription
+                        >
                     </CardHeader>
                     <CardContent>
                         <EmptyState
@@ -317,31 +347,59 @@ function deleteBook(): void {
                         />
                         <div v-else class="overflow-x-auto">
                             <table class="w-full min-w-[620px] text-sm">
-                                <thead class="text-muted-foreground text-left text-xs uppercase">
+                                <thead
+                                    class="text-left text-xs text-muted-foreground uppercase"
+                                >
                                     <tr>
-                                        <th class="pb-2 font-medium">Borrower</th>
+                                        <th class="pb-2 font-medium">
+                                            Borrower
+                                        </th>
                                         <th class="pb-2 font-medium">Copy</th>
-                                        <th class="pb-2 font-medium">Requested</th>
+                                        <th class="pb-2 font-medium">
+                                            Requested
+                                        </th>
                                         <th class="pb-2 font-medium">Due</th>
                                         <th class="pb-2 font-medium">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y">
-                                    <tr v-for="transaction in transactions" :key="transaction.id">
-                                        <td class="py-2.5">{{ transaction.user?.name }}</td>
-                                        <td class="text-muted-foreground py-2.5">
-                                            {{ transaction.copy?.copy_code ?? '—' }}
+                                    <tr
+                                        v-for="transaction in transactions"
+                                        :key="transaction.id"
+                                    >
+                                        <td class="py-2.5">
+                                            {{ transaction.user?.name }}
                                         </td>
-                                        <td class="text-muted-foreground py-2.5">
-                                            {{ formatDate(transaction.requested_at) }}
+                                        <td
+                                            class="py-2.5 text-muted-foreground"
+                                        >
+                                            {{
+                                                transaction.copy?.copy_code ??
+                                                '—'
+                                            }}
                                         </td>
-                                        <td class="text-muted-foreground py-2.5">
-                                            {{ formatDate(transaction.due_date) }}
+                                        <td
+                                            class="py-2.5 text-muted-foreground"
+                                        >
+                                            {{
+                                                formatDate(
+                                                    transaction.requested_at,
+                                                )
+                                            }}
+                                        </td>
+                                        <td
+                                            class="py-2.5 text-muted-foreground"
+                                        >
+                                            {{
+                                                formatDate(transaction.due_date)
+                                            }}
                                         </td>
                                         <td class="py-2.5">
                                             <StatusBadge
                                                 :status="transaction.status"
-                                                :label="transaction.status_label"
+                                                :label="
+                                                    transaction.status_label
+                                                "
                                             />
                                         </td>
                                     </tr>
@@ -370,16 +428,37 @@ function deleteBook(): void {
             </DialogHeader>
 
             <form class="grid gap-4" @submit.prevent="submitCopy">
-                <Field label="Copy identifier" for="copy_code" :error="copyForm.errors.copy_code">
-                    <Input id="copy_code" v-model="copyForm.copy_code" placeholder="CP-0001" required />
+                <Field
+                    label="Copy identifier"
+                    for="copy_code"
+                    :error="copyForm.errors.copy_code"
+                >
+                    <Input
+                        id="copy_code"
+                        v-model="copyForm.copy_code"
+                        placeholder="CP-0001"
+                        required
+                    />
                 </Field>
 
-                <Field label="Shelf location" for="shelf_location" :error="copyForm.errors.shelf_location">
-                    <Input id="shelf_location" v-model="copyForm.shelf_location" placeholder="A-12" />
+                <Field
+                    label="Shelf location"
+                    for="shelf_location"
+                    :error="copyForm.errors.shelf_location"
+                >
+                    <Input
+                        id="shelf_location"
+                        v-model="copyForm.shelf_location"
+                        placeholder="A-12"
+                    />
                 </Field>
 
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <Field label="Condition" for="condition" :error="copyForm.errors.condition">
+                    <Field
+                        label="Condition"
+                        for="condition"
+                        :error="copyForm.errors.condition"
+                    >
                         <Select v-model="copyForm.condition">
                             <SelectTrigger id="condition" class="w-full">
                                 <SelectValue />
@@ -394,16 +473,28 @@ function deleteBook(): void {
                         </Select>
                     </Field>
 
-                    <Field label="Status" for="status" :error="copyForm.errors.status">
+                    <Field
+                        label="Status"
+                        for="status"
+                        :error="copyForm.errors.status"
+                    >
                         <Select v-model="copyForm.status">
                             <SelectTrigger id="status" class="w-full">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="available">Available</SelectItem>
-                                <SelectItem value="borrowed">Borrowed</SelectItem>
-                                <SelectItem value="reserved">Reserved</SelectItem>
-                                <SelectItem value="maintenance">Maintenance</SelectItem>
+                                <SelectItem value="available"
+                                    >Available</SelectItem
+                                >
+                                <SelectItem value="borrowed"
+                                    >Borrowed</SelectItem
+                                >
+                                <SelectItem value="reserved"
+                                    >Reserved</SelectItem
+                                >
+                                <SelectItem value="maintenance"
+                                    >Maintenance</SelectItem
+                                >
                                 <SelectItem value="lost">Lost</SelectItem>
                             </SelectContent>
                         </Select>
@@ -411,11 +502,19 @@ function deleteBook(): void {
                 </div>
 
                 <Field label="Notes" for="notes" :error="copyForm.errors.notes">
-                    <Input id="notes" v-model="copyForm.notes" placeholder="Optional notes" />
+                    <Input
+                        id="notes"
+                        v-model="copyForm.notes"
+                        placeholder="Optional notes"
+                    />
                 </Field>
 
                 <DialogFooter>
-                    <Button type="button" variant="outline" @click="copyDialogOpen = false">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="copyDialogOpen = false"
+                    >
                         Cancel
                     </Button>
                     <Button type="submit" :disabled="copyForm.processing">

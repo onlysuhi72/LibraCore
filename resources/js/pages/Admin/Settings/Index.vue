@@ -13,7 +13,10 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
-import { edit as settingsEdit, update as settingsUpdate } from '@/routes/admin/settings';
+import {
+    edit as settingsEdit,
+    update as settingsUpdate,
+} from '@/routes/admin/settings';
 import type { LibrarySettings } from '@/types';
 
 defineOptions({
@@ -59,7 +62,10 @@ function submit(): void {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form class="grid gap-5 sm:grid-cols-2" @submit.prevent="submit">
+                <form
+                    class="grid gap-5 sm:grid-cols-2"
+                    @submit.prevent="submit"
+                >
                     <Field
                         label="Borrowing limit"
                         for="borrowing_limit"

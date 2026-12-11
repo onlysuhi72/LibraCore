@@ -142,7 +142,9 @@ defineProps<{
             <Card>
                 <CardHeader>
                     <CardTitle>Recent activity</CardTitle>
-                    <CardDescription>Latest actions across the library.</CardDescription>
+                    <CardDescription
+                        >Latest actions across the library.</CardDescription
+                    >
                 </CardHeader>
                 <CardContent>
                     <EmptyState
@@ -156,12 +158,14 @@ defineProps<{
                             :key="activity.id"
                             class="flex gap-3"
                         >
-                            <span class="mt-1.5 size-2 shrink-0 rounded-full bg-[#D4AA7D]" />
+                            <span
+                                class="mt-1.5 size-2 shrink-0 rounded-full bg-[#D4AA7D]"
+                            />
                             <div class="min-w-0">
                                 <p class="text-sm leading-snug">
                                     {{ activity.description }}
                                 </p>
-                                <p class="text-muted-foreground mt-0.5 text-xs">
+                                <p class="mt-0.5 text-xs text-muted-foreground">
                                     {{ activity.user?.name ?? 'System' }} ·
                                     {{ formatDateTime(activity.created_at) }}
                                 </p>
@@ -177,10 +181,18 @@ defineProps<{
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Pending requests</CardTitle>
-                        <CardDescription>Borrowing requests awaiting review.</CardDescription>
+                        <CardDescription
+                            >Borrowing requests awaiting
+                            review.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="borrowingsIndex({ query: { tab: 'pending' } })">View all</Link>
+                        <Link
+                            :href="
+                                borrowingsIndex({ query: { tab: 'pending' } })
+                            "
+                            >View all</Link
+                        >
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -199,12 +211,17 @@ defineProps<{
                                 <p class="truncate text-sm font-medium">
                                     {{ request.book?.title }}
                                 </p>
-                                <p class="text-muted-foreground truncate text-xs">
+                                <p
+                                    class="truncate text-xs text-muted-foreground"
+                                >
                                     {{ request.user?.name }} ·
                                     {{ formatDate(request.requested_at) }}
                                 </p>
                             </div>
-                            <StatusBadge :status="request.status" :label="request.status_label" />
+                            <StatusBadge
+                                :status="request.status"
+                                :label="request.status_label"
+                            />
                         </li>
                     </ul>
                 </CardContent>
@@ -214,10 +231,17 @@ defineProps<{
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Overdue books</CardTitle>
-                        <CardDescription>Loans that need follow-up.</CardDescription>
+                        <CardDescription
+                            >Loans that need follow-up.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="borrowingsIndex({ query: { tab: 'overdue' } })">View all</Link>
+                        <Link
+                            :href="
+                                borrowingsIndex({ query: { tab: 'overdue' } })
+                            "
+                            >View all</Link
+                        >
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -236,12 +260,17 @@ defineProps<{
                                 <p class="truncate text-sm font-medium">
                                     {{ loan.book?.title }}
                                 </p>
-                                <p class="text-muted-foreground truncate text-xs">
-                                    {{ loan.user?.name }} · due {{ formatDate(loan.due_date) }}
+                                <p
+                                    class="truncate text-xs text-muted-foreground"
+                                >
+                                    {{ loan.user?.name }} · due
+                                    {{ formatDate(loan.due_date) }}
                                 </p>
                             </div>
                             <StatusBadge
-                                :status="loan.is_overdue ? 'overdue' : loan.status"
+                                :status="
+                                    loan.is_overdue ? 'overdue' : loan.status
+                                "
                                 :label="`${loan.days_late} day${loan.days_late === 1 ? '' : 's'} late`"
                             />
                         </li>
@@ -250,7 +279,7 @@ defineProps<{
             </Card>
         </div>
 
-        <p class="text-muted-foreground flex items-center gap-1.5 text-xs">
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock class="size-3.5" />
             Overdue status is refreshed automatically each day.
         </p>

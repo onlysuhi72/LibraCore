@@ -120,7 +120,10 @@ function deleteCategory(): void {
             <CardHeader>
                 <CardTitle>All categories</CardTitle>
                 <CardDescription>
-                    {{ categories.length }} categor{{ categories.length === 1 ? 'y' : 'ies' }} in the catalog.
+                    {{ categories.length }} categor{{
+                        categories.length === 1 ? 'y' : 'ies'
+                    }}
+                    in the catalog.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -131,30 +134,49 @@ function deleteCategory(): void {
                     :icon="Tags"
                 >
                     <template #action>
-                        <Button size="sm" @click="openCreate">Add category</Button>
+                        <Button size="sm" @click="openCreate"
+                            >Add category</Button
+                        >
                     </template>
                 </EmptyState>
 
                 <div v-else class="overflow-x-auto">
                     <table class="w-full min-w-[560px] text-sm">
-                        <thead class="text-muted-foreground text-left text-xs uppercase">
+                        <thead
+                            class="text-left text-xs text-muted-foreground uppercase"
+                        >
                             <tr>
                                 <th class="pb-2 font-medium">Name</th>
                                 <th class="pb-2 font-medium">Description</th>
-                                <th class="pb-2 text-center font-medium">Books</th>
-                                <th class="pb-2 text-right font-medium">Actions</th>
+                                <th class="pb-2 text-center font-medium">
+                                    Books
+                                </th>
+                                <th class="pb-2 text-right font-medium">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
-                            <tr v-for="category in categories" :key="category.id">
-                                <td class="py-3 font-medium">{{ category.name }}</td>
-                                <td class="text-muted-foreground max-w-md py-3">
+                            <tr
+                                v-for="category in categories"
+                                :key="category.id"
+                            >
+                                <td class="py-3 font-medium">
+                                    {{ category.name }}
+                                </td>
+                                <td class="max-w-md py-3 text-muted-foreground">
                                     {{ category.description || '—' }}
                                 </td>
-                                <td class="py-3 text-center">{{ category.books_count ?? 0 }}</td>
+                                <td class="py-3 text-center">
+                                    {{ category.books_count ?? 0 }}
+                                </td>
                                 <td class="py-3">
                                     <div class="flex justify-end gap-1">
-                                        <Button variant="ghost" size="icon-sm" @click="openEdit(category)">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            @click="openEdit(category)"
+                                        >
                                             <Pencil class="size-3.5" />
                                         </Button>
                                         <Button
@@ -178,7 +200,9 @@ function deleteCategory(): void {
     <Dialog v-model:open="dialogOpen">
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>{{ editing ? 'Edit category' : 'Add category' }}</DialogTitle>
+                <DialogTitle>{{
+                    editing ? 'Edit category' : 'Add category'
+                }}</DialogTitle>
                 <DialogDescription>
                     Categories help borrowers browse and filter the catalog.
                 </DialogDescription>
@@ -186,21 +210,34 @@ function deleteCategory(): void {
 
             <form class="grid gap-4" @submit.prevent="submit">
                 <Field label="Name" for="name" :error="form.errors.name">
-                    <Input id="name" v-model="form.name" placeholder="Fiction" required />
+                    <Input
+                        id="name"
+                        v-model="form.name"
+                        placeholder="Fiction"
+                        required
+                    />
                 </Field>
 
-                <Field label="Description" for="description" :error="form.errors.description">
+                <Field
+                    label="Description"
+                    for="description"
+                    :error="form.errors.description"
+                >
                     <textarea
                         id="description"
                         v-model="form.description"
                         rows="3"
-                        class="border-input focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                        class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         placeholder="Optional description"
                     />
                 </Field>
 
                 <DialogFooter>
-                    <Button type="button" variant="outline" @click="dialogOpen = false">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="dialogOpen = false"
+                    >
                         Cancel
                     </Button>
                     <Button type="submit" :disabled="form.processing">

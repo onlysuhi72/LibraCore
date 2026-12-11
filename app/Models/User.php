@@ -34,6 +34,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $active_loans
+ * @property-read int|null $total_loans
+ * @property-read int|null $overdue_loans
+ * @property-read int|null $active_loans_count
+ * @property-read int|null $total_loans_count
+ * @property-read int|float|string|null $unpaid_total
  */
 #[Fillable(['name', 'email', 'password', 'role', 'membership_code', 'phone', 'address', 'is_active'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]

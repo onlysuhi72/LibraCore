@@ -35,13 +35,13 @@ const unread = computed(() => Number(page.props.notificationsUnread ?? 0));
         <div class="flex shrink-0 items-center gap-3">
             <span
                 v-if="user"
-                class="bg-secondary text-secondary-foreground hidden rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex"
+                class="hidden rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground sm:inline-flex"
             >
                 {{ user.role === 'admin' ? 'Administrator' : 'Borrower' }}
             </span>
             <Link
                 :href="notifications()"
-                class="hover:bg-accent relative inline-flex size-9 items-center justify-center rounded-md transition-colors"
+                class="relative inline-flex size-9 items-center justify-center rounded-md transition-colors hover:bg-accent"
                 aria-label="Notifications"
             >
                 <Bell class="size-4" />

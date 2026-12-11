@@ -116,7 +116,7 @@ class DatabaseSeeder extends Seeder
             }
         });
 
-        $this->seedDemoCirculation($admin, $borrowers, $books);
+        $this->seedDemoCirculation($admin, $borrowers);
 
         Activity::create([
             'user_id' => $admin->id,
@@ -127,9 +127,8 @@ class DatabaseSeeder extends Seeder
 
     /**
      * @param  Collection<int, User>  $borrowers
-     * @param  Collection<int, array<int, mixed>>  $books
      */
-    private function seedDemoCirculation(User $admin, $borrowers, $books): void
+    private function seedDemoCirculation(User $admin, $borrowers): void
     {
         $activeBook = Book::where('title', 'The Midnight Library')->firstOrFail();
         $overdueBook = Book::where('title', 'Sapiens')->firstOrFail();

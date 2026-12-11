@@ -54,7 +54,11 @@ function confirm(): void {
             </DialogHeader>
 
             <DialogFooter class="gap-2">
-                <Button variant="outline" :disabled="processing" @click="open = false">
+                <Button
+                    variant="outline"
+                    :disabled="processing"
+                    @click="open = false"
+                >
                     {{ cancelLabel }}
                 </Button>
                 <Button

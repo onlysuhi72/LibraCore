@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Borrower;
 
+use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
 use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
@@ -25,7 +26,7 @@ class CatalogController extends Controller
             ->with('category:id,name')
             ->withCount([
                 'copies',
-                'copies as available_copies_count' => fn (Builder $query) => $query->available(),
+                'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
             ])
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $query) => $query
@@ -67,7 +68,7 @@ class CatalogController extends Controller
         $book->load('category:id,name');
         $book->loadCount([
             'copies',
-            'copies as available_copies_count' => fn (Builder $query) => $query->available(),
+            'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
         ]);
 
         $user = $request->user();

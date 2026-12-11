@@ -94,7 +94,9 @@ function printReport(): void {
                     Print / PDF
                 </Button>
                 <Button as-child>
-                    <Link :href="exportReport({ query: { type: 'inventory' } })">
+                    <Link
+                        :href="exportReport({ query: { type: 'inventory' } })"
+                    >
                         <Download class="size-4" />
                         Export CSV
                     </Link>
@@ -138,10 +140,16 @@ function printReport(): void {
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Inventory by category</CardTitle>
-                        <CardDescription>Titles and copies per collection.</CardDescription>
+                        <CardDescription
+                            >Titles and copies per collection.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="exportReport({ query: { type: 'inventory' } })">
+                        <Link
+                            :href="
+                                exportReport({ query: { type: 'inventory' } })
+                            "
+                        >
                             <Download class="size-3.5" />
                             CSV
                         </Link>
@@ -150,23 +158,45 @@ function printReport(): void {
                 <CardContent>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="text-muted-foreground text-left text-xs uppercase">
+                            <thead
+                                class="text-left text-xs text-muted-foreground uppercase"
+                            >
                                 <tr>
                                     <th class="pb-2 font-medium">Category</th>
-                                    <th class="pb-2 text-center font-medium">Titles</th>
-                                    <th class="pb-2 text-center font-medium">Copies</th>
-                                    <th class="pb-2 text-center font-medium">Available</th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Titles
+                                    </th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Copies
+                                    </th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Available
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
-                                <tr v-for="row in inventory" :key="row.category">
-                                    <td class="py-2.5 font-medium">{{ row.category }}</td>
-                                    <td class="py-2.5 text-center">{{ row.titles }}</td>
-                                    <td class="py-2.5 text-center">{{ row.copies }}</td>
-                                    <td class="py-2.5 text-center">{{ row.available }}</td>
+                                <tr
+                                    v-for="row in inventory"
+                                    :key="row.category"
+                                >
+                                    <td class="py-2.5 font-medium">
+                                        {{ row.category }}
+                                    </td>
+                                    <td class="py-2.5 text-center">
+                                        {{ row.titles }}
+                                    </td>
+                                    <td class="py-2.5 text-center">
+                                        {{ row.copies }}
+                                    </td>
+                                    <td class="py-2.5 text-center">
+                                        {{ row.available }}
+                                    </td>
                                 </tr>
                                 <tr v-if="inventory.length === 0">
-                                    <td colspan="4" class="text-muted-foreground py-6 text-center text-sm">
+                                    <td
+                                        colspan="4"
+                                        class="py-6 text-center text-sm text-muted-foreground"
+                                    >
                                         No inventory data yet.
                                     </td>
                                 </tr>
@@ -180,10 +210,14 @@ function printReport(): void {
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Most borrowed books</CardTitle>
-                        <CardDescription>Top titles by total loans.</CardDescription>
+                        <CardDescription
+                            >Top titles by total loans.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="exportReport({ query: { type: 'popular' } })">
+                        <Link
+                            :href="exportReport({ query: { type: 'popular' } })"
+                        >
                             <Download class="size-3.5" />
                             CSV
                         </Link>
@@ -197,14 +231,25 @@ function printReport(): void {
                             class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium">{{ book.title }}</p>
-                                <p class="text-muted-foreground truncate text-xs">{{ book.author }}</p>
+                                <p class="truncate text-sm font-medium">
+                                    {{ book.title }}
+                                </p>
+                                <p
+                                    class="truncate text-xs text-muted-foreground"
+                                >
+                                    {{ book.author }}
+                                </p>
                             </div>
-                            <span class="bg-secondary shrink-0 rounded-full px-2 py-0.5 text-xs font-medium">
+                            <span
+                                class="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium"
+                            >
                                 {{ book.borrow_count }} loans
                             </span>
                         </li>
-                        <li v-if="mostBorrowed.length === 0" class="text-muted-foreground py-6 text-center text-sm">
+                        <li
+                            v-if="mostBorrowed.length === 0"
+                            class="py-6 text-center text-sm text-muted-foreground"
+                        >
                             No borrowing data yet.
                         </li>
                     </ul>
@@ -215,10 +260,14 @@ function printReport(): void {
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Overdue books</CardTitle>
-                        <CardDescription>Loans past their due date.</CardDescription>
+                        <CardDescription
+                            >Loans past their due date.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="exportReport({ query: { type: 'overdue' } })">
+                        <Link
+                            :href="exportReport({ query: { type: 'overdue' } })"
+                        >
                             <Download class="size-3.5" />
                             CSV
                         </Link>
@@ -227,27 +276,40 @@ function printReport(): void {
                 <CardContent>
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[460px] text-sm">
-                            <thead class="text-muted-foreground text-left text-xs uppercase">
+                            <thead
+                                class="text-left text-xs text-muted-foreground uppercase"
+                            >
                                 <tr>
                                     <th class="pb-2 font-medium">Borrower</th>
                                     <th class="pb-2 font-medium">Book</th>
                                     <th class="pb-2 font-medium">Due</th>
-                                    <th class="pb-2 text-center font-medium">Days late</th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Days late
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
                                 <tr v-for="row in overdue" :key="row.id">
                                     <td class="py-2.5">{{ row.borrower }}</td>
-                                    <td class="max-w-[200px] truncate py-2.5">{{ row.book }}</td>
-                                    <td class="text-muted-foreground py-2.5 text-xs">
+                                    <td class="max-w-[200px] truncate py-2.5">
+                                        {{ row.book }}
+                                    </td>
+                                    <td
+                                        class="py-2.5 text-xs text-muted-foreground"
+                                    >
                                         {{ formatDate(row.due_date) }}
                                     </td>
-                                    <td class="py-2.5 text-center font-medium text-[#B4533F]">
+                                    <td
+                                        class="py-2.5 text-center font-medium text-[#B4533F]"
+                                    >
                                         {{ row.days_late }}
                                     </td>
                                 </tr>
                                 <tr v-if="overdue.length === 0">
-                                    <td colspan="4" class="text-muted-foreground py-6 text-center text-sm">
+                                    <td
+                                        colspan="4"
+                                        class="py-6 text-center text-sm text-muted-foreground"
+                                    >
                                         No overdue loans.
                                     </td>
                                 </tr>
@@ -261,10 +323,16 @@ function printReport(): void {
                 <CardHeader class="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Borrower activity</CardTitle>
-                        <CardDescription>Most active library members.</CardDescription>
+                        <CardDescription
+                            >Most active library members.</CardDescription
+                        >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link :href="exportReport({ query: { type: 'borrowers' } })">
+                        <Link
+                            :href="
+                                exportReport({ query: { type: 'borrowers' } })
+                            "
+                        >
                             <Download class="size-3.5" />
                             CSV
                         </Link>
@@ -273,28 +341,52 @@ function printReport(): void {
                 <CardContent>
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[460px] text-sm">
-                            <thead class="text-muted-foreground text-left text-xs uppercase">
+                            <thead
+                                class="text-left text-xs text-muted-foreground uppercase"
+                            >
                                 <tr>
                                     <th class="pb-2 font-medium">Borrower</th>
-                                    <th class="pb-2 text-center font-medium">Active</th>
-                                    <th class="pb-2 text-center font-medium">Overdue</th>
-                                    <th class="pb-2 text-center font-medium">Total</th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Active
+                                    </th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Overdue
+                                    </th>
+                                    <th class="pb-2 text-center font-medium">
+                                        Total
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
-                                <tr v-for="borrower in borrowerActivity" :key="borrower.id">
+                                <tr
+                                    v-for="borrower in borrowerActivity"
+                                    :key="borrower.id"
+                                >
                                     <td class="py-2.5">
-                                        <p class="font-medium">{{ borrower.name }}</p>
-                                        <p class="text-muted-foreground text-xs">
+                                        <p class="font-medium">
+                                            {{ borrower.name }}
+                                        </p>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
                                             {{ borrower.membership_code }}
                                         </p>
                                     </td>
-                                    <td class="py-2.5 text-center">{{ borrower.active_loans }}</td>
-                                    <td class="py-2.5 text-center">{{ borrower.overdue_loans }}</td>
-                                    <td class="py-2.5 text-center">{{ borrower.total_loans }}</td>
+                                    <td class="py-2.5 text-center">
+                                        {{ borrower.active_loans }}
+                                    </td>
+                                    <td class="py-2.5 text-center">
+                                        {{ borrower.overdue_loans }}
+                                    </td>
+                                    <td class="py-2.5 text-center">
+                                        {{ borrower.total_loans }}
+                                    </td>
                                 </tr>
                                 <tr v-if="borrowerActivity.length === 0">
-                                    <td colspan="4" class="text-muted-foreground py-6 text-center text-sm">
+                                    <td
+                                        colspan="4"
+                                        class="py-6 text-center text-sm text-muted-foreground"
+                                    >
                                         No borrower activity yet.
                                     </td>
                                 </tr>
@@ -309,10 +401,15 @@ function printReport(): void {
             <CardHeader class="flex-row items-center justify-between">
                 <div>
                     <CardTitle>Full borrowing report</CardTitle>
-                    <CardDescription>Complete transaction log with dates and statuses.</CardDescription>
+                    <CardDescription
+                        >Complete transaction log with dates and
+                        statuses.</CardDescription
+                    >
                 </div>
                 <Button variant="outline" size="sm" as-child>
-                    <Link :href="exportReport({ query: { type: 'borrowings' } })">
+                    <Link
+                        :href="exportReport({ query: { type: 'borrowings' } })"
+                    >
                         <Download class="size-3.5" />
                         Export CSV
                     </Link>

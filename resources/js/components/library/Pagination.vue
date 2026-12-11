@@ -12,13 +12,17 @@ defineProps<{
         v-if="paginator.total > 0"
         class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
-        <p class="text-muted-foreground text-sm">
+        <p class="text-sm text-muted-foreground">
             Showing
-            <span class="text-foreground font-medium">{{ paginator.from }}</span>
+            <span class="font-medium text-foreground">{{
+                paginator.from
+            }}</span>
             to
-            <span class="text-foreground font-medium">{{ paginator.to }}</span>
+            <span class="font-medium text-foreground">{{ paginator.to }}</span>
             of
-            <span class="text-foreground font-medium">{{ paginator.total }}</span>
+            <span class="font-medium text-foreground">{{
+                paginator.total
+            }}</span>
             results
         </p>
 
@@ -39,7 +43,7 @@ defineProps<{
                 </Link>
                 <span
                     v-else
-                    class="text-muted-foreground inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2.5 text-sm opacity-50"
+                    class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2.5 text-sm text-muted-foreground opacity-50"
                 >
                     <span v-html="link.label" />
                 </span>

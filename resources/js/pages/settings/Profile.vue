@@ -80,7 +80,7 @@ const membershipCode = computed(
 
             <div v-if="membershipCode" class="grid gap-2">
                 <Label>Membership ID</Label>
-                <p class="text-muted-foreground text-sm">
+                <p class="text-sm text-muted-foreground">
                     {{ membershipCode }}
                 </p>
             </div>
@@ -104,7 +104,7 @@ const membershipCode = computed(
                     id="address"
                     name="address"
                     rows="3"
-                    class="border-input focus-visible:border-ring focus-visible:ring-ring/50 mt-1 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                    class="mt-1 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     placeholder="Mailing address"
                     :value="address"
                 />

@@ -34,7 +34,9 @@ const tones: Record<string, string> = {
     fair: 'bg-[#EFD09E] text-[#5c4310]',
 };
 
-const tone = computed(() => tones[props.status ?? ''] ?? 'bg-muted text-muted-foreground');
+const tone = computed(
+    () => tones[props.status ?? ''] ?? 'bg-muted text-muted-foreground',
+);
 </script>
 
 <template>

@@ -43,7 +43,9 @@ import { index as myReservations } from '@/routes/reservations';
 import type { NavItem, User } from '@/types';
 
 const page = usePage();
-const isAdmin = computed(() => (page.props.auth.user as User)?.role === 'admin');
+const isAdmin = computed(
+    () => (page.props.auth.user as User)?.role === 'admin',
+);
 
 const adminNavItems = computed<NavItem[]>(() => [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
@@ -87,11 +89,7 @@ const borrowerNavItems = computed<NavItem[]>(() => [
                 label="Library administration"
                 :items="adminNavItems"
             />
-            <NavMain
-                v-else
-                label="My library"
-                :items="borrowerNavItems"
-            />
+            <NavMain v-else label="My library" :items="borrowerNavItems" />
         </SidebarContent>
 
         <SidebarFooter>

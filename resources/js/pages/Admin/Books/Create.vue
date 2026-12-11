@@ -5,7 +5,11 @@ import PageHeader from '@/components/library/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { dashboard } from '@/routes';
-import { create as createBook, index as booksIndex, store as storeBook } from '@/routes/admin/books';
+import {
+    create as createBook,
+    index as booksIndex,
+    store as storeBook,
+} from '@/routes/admin/books';
 import type { Category } from '@/types';
 
 defineOptions({
@@ -34,7 +38,11 @@ defineProps<{
 
         <Card>
             <CardContent class="pt-6">
-                <BookForm :categories="categories" :action="storeBook.url()" method="post">
+                <BookForm
+                    :categories="categories"
+                    :action="storeBook.url()"
+                    method="post"
+                >
                     <template #cancel>
                         <Button variant="ghost" as-child>
                             <Link :href="booksIndex()">Cancel</Link>
