@@ -32,10 +32,13 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                     as-child
                     :is-active="isCurrentOrParentUrl(item.href)"
                     :tooltip="item.title"
-                    class="data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground"
+                    class="data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-9!"
                 >
                     <Link :href="item.href">
-                        <component :is="item.icon" />
+                        <component
+                            :is="item.icon"
+                            class="group-data-[collapsible=icon]:size-5!"
+                        />
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>

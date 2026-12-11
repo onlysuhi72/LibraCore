@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { BookOpen, Search, SlidersHorizontal } from '@lucide/vue';
-import { reactive } from 'vue';
+import {
+    BookOpen,
+    LayoutGrid,
+    List,
+    Search,
+    SlidersHorizontal,
+} from '@lucide/vue';
+import { reactive, ref, watch } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -43,6 +49,16 @@ const filters = reactive({
     availability: props.filters.availability ?? 'all',
     sort: props.filters.sort ?? 'title',
 });
+
+type ViewMode = 'grid' | 'list';
+
+const view = ref<ViewMode>(
+    (typeof window !== 'undefined' &&
+        (localStorage.getItem('catalog-view') as ViewMode)) ||
+        'grid',
+);
+
+watch(view, (value) => localStorage.setItem('catalog-view', value));
 
 function applyFilters(): void {
     router.get(
@@ -178,8 +194,40 @@ function resetFilters(): void {
         </EmptyState>
 
         <template v-else>
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-sm text-muted-foreground">
+                    {{ books.total }} books found
+                </p>
+                <div class="flex rounded-lg border p-0.5">
+                    <Button
+                        type="button"
+                        size="icon"
+                        class="size-8"
+                        :variant="view === 'grid' ? 'secondary' : 'ghost'"
+                        aria-label="Grid view"
+                        @click="view = 'grid'"
+                    >
+                        <LayoutGrid class="size-4" />
+                    </Button>
+                    <Button
+                        type="button"
+                        size="icon"
+                        class="size-8"
+                        :variant="view === 'list' ? 'secondary' : 'ghost'"
+                        aria-label="List view"
+                        @click="view = 'list'"
+                    >
+                        <List class="size-4" />
+                    </Button>
+                </div>
+            </div>
+
             <div
-                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                :class="
+                    view === 'grid'
+                        ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                        : 'flex flex-col gap-3'
+                "
             >
                 <Link
                     v-for="book in books.data"
@@ -190,7 +238,11 @@ function resetFilters(): void {
                     <BookCover
                         :src="book.cover_url"
                         :title="book.title"
-                        class="h-32 w-22 shrink-0"
+                        :class="
+                            view === 'grid'
+                                ? 'h-32 w-22 shrink-0'
+                                : 'h-24 w-16 shrink-0'
+                        "
                     />
                     <div class="flex min-w-0 flex-1 flex-col">
                         <p

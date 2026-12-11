@@ -118,7 +118,8 @@ const navGroups = computed(() =>
         <SidebarHeader class="border-b border-sidebar-border/60 pb-3">
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child>
+                    <SidebarMenuButton size="lg" as-child
+                        class="group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center">
                         <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
@@ -127,13 +128,8 @@ const navGroups = computed(() =>
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent class="gap-0">
-            <NavMain
-                v-for="group in navGroups"
-                :key="group.label"
-                :label="group.label"
-                :items="group.items"
-            />
+        <SidebarContent class="gap-0 group-data-[collapsible=icon]:pt-4">
+            <NavMain v-for="group in navGroups" :key="group.label" :label="group.label" :items="group.items" />
         </SidebarContent>
 
         <SidebarFooter>
