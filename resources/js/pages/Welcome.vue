@@ -249,7 +249,7 @@ const roles = [
                         />
 
                         <div
-                            class="relative rounded-2xl border border-[#e3dfd5] bg-white p-5 shadow-2xl shadow-[#272727]/10 lg:rotate-1"
+                            class="relative rounded-2xl border border-[#e3dfd5] bg-white p-5 shadow-2xl shadow-[#272727]/10 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/5 lg:rotate-1"
                         >
                             <div
                                 class="flex items-center justify-between gap-3"
@@ -430,7 +430,7 @@ const roles = [
                         <div
                             v-for="(step, index) in steps"
                             :key="step.title"
-                            class="relative rounded-xl border border-[#e3dfd5] bg-white p-6"
+                            class="group relative rounded-xl border border-[#e3dfd5] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/5"
                         >
                             <span
                                 class="absolute top-4 right-5 text-5xl font-semibold text-[#D4AA7D]/30"
@@ -438,7 +438,7 @@ const roles = [
                                 {{ index + 1 }}
                             </span>
                             <div
-                                class="flex size-11 items-center justify-center rounded-lg bg-[#272727] text-[#EFD09E]"
+                                class="flex size-11 items-center justify-center rounded-lg bg-[#272727] text-[#EFD09E] transition-transform group-hover:scale-110"
                             >
                                 <component :is="step.icon" class="size-5" />
                             </div>
@@ -475,10 +475,13 @@ const roles = [
                     <div
                         v-for="role in roles"
                         :key="role.title"
-                        class="rounded-2xl p-8"
+                        class="group rounded-2xl p-8 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/5"
                         :class="role.card"
                     >
-                        <component :is="role.icon" class="size-7" />
+                        <component
+                            :is="role.icon"
+                            class="size-7 transition-transform group-hover:scale-110"
+                        />
                         <p class="mt-4 text-xl font-semibold tracking-tight">
                             {{ role.title }}
                         </p>
@@ -502,7 +505,7 @@ const roles = [
             <!-- Final call to action -->
             <section class="mx-auto w-full max-w-6xl px-6 pb-16">
                 <div
-                    class="relative overflow-hidden rounded-2xl bg-[#272727] px-6 py-10 text-[#EFEDE6] sm:px-10"
+                    class="relative overflow-hidden rounded-2xl bg-[#272727] px-6 py-10 text-[#EFEDE6] transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/10 sm:px-10"
                 >
                     <div
                         class="absolute -top-10 -right-10 size-48 rounded-full bg-[#D4AA7D]/20 blur-3xl"
