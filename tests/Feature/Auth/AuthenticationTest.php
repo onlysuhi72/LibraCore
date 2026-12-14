@@ -11,7 +11,7 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['name' => 'Avery Reader']);
     $rememberToken = $user->getRememberToken();
 
     $response = $this->post(route('login.store'), [
@@ -22,6 +22,16 @@ test('users can authenticate using the login screen', function () {
     $this->assertAuthenticated();
     expect($user->fresh()->getRememberToken())->toBe($rememberToken);
     $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertSessionHas(
+        'inertia.flash_data.toast',
+        fn (array $toast): bool => $toast['type'] === 'success'
+            && in_array($toast['message'], [
+                'Welcome back, Avery Reader!',
+                'Good to see you again, Avery Reader!',
+                "Glad you're here, Avery Reader!",
+                'Ready for another great read, Avery Reader!',
+            ], true),
+    );
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {
