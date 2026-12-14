@@ -23,7 +23,8 @@ defineProps<{
                         <div
                             class="mb-1 flex items-center justify-center rounded-md"
                             :class="
-                                title === 'Log in to your account'
+                                title === 'Log in to your account' ||
+                                title === 'Create an account'
                                     ? 'size-17'
                                     : 'size-9'
                             "
