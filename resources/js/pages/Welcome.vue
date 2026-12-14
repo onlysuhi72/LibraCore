@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePoll } from '@inertiajs/vue3';
 import {
     ArrowRight,
     BarChart3,
@@ -19,6 +19,18 @@ import {
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard, login, register } from '@/routes';
+
+const props = defineProps<{
+    overview: {
+        booksOnLoan: number;
+        pendingRequests: number;
+        availableCopies: number;
+        reservations: number;
+        availabilityPercentage: number;
+    };
+}>();
+
+usePoll(30_000, { only: ['overview'] });
 
 const features = [
     {
@@ -280,7 +292,7 @@ const roles = [
                                         Books on loan
                                     </p>
                                     <p class="mt-2 text-2xl font-semibold">
-                                        128
+                                        {{ props.overview.booksOnLoan }}
                                     </p>
                                     <p class="text-xs text-[#6b675f]">
                                         across the collection
@@ -292,7 +304,9 @@ const roles = [
                                     >
                                         Pending requests
                                     </p>
-                                    <p class="mt-2 text-2xl font-semibold">9</p>
+                                    <p class="mt-2 text-2xl font-semibold">
+                                        {{ props.overview.pendingRequests }}
+                                    </p>
                                     <p class="text-xs text-[#6b675f]">
                                         awaiting review
                                     </p>
@@ -304,7 +318,7 @@ const roles = [
                                         Available copies
                                     </p>
                                     <p class="mt-2 text-2xl font-semibold">
-                                        342
+                                        {{ props.overview.availableCopies }}
                                     </p>
                                     <p class="text-xs text-[#6b675f]">
                                         ready to borrow
@@ -317,7 +331,7 @@ const roles = [
                                         Reservations
                                     </p>
                                     <p class="mt-2 text-2xl font-semibold">
-                                        14
+                                        {{ props.overview.reservations }}
                                     </p>
                                     <p class="text-xs text-[#6b675f]">
                                         in the queue
@@ -334,13 +348,21 @@ const roles = [
                                     <span class="font-medium">
                                         Collection availability
                                     </span>
-                                    <span class="text-[#6b675f]">73%</span>
+                                    <span class="text-[#6b675f]"
+                                        >{{
+                                            props.overview
+                                                .availabilityPercentage
+                                        }}%</span
+                                    >
                                 </div>
                                 <div
                                     class="mt-2 h-2 overflow-hidden rounded-full bg-[#EFEDE6]"
                                 >
                                     <div
-                                        class="h-full w-[73%] rounded-full bg-[#5c6b3a]"
+                                        class="h-full rounded-full bg-[#5c6b3a] transition-[width] duration-500"
+                                        :style="{
+                                            width: `${props.overview.availabilityPercentage}%`,
+                                        }"
                                     />
                                 </div>
                             </div>
