@@ -19,6 +19,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
+    expect($user->fresh()->getRememberToken())->toBeNull();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 

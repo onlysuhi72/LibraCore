@@ -135,10 +135,7 @@ function resetFilters(): void {
                         />
                     </div>
 
-                    <Select
-                        v-model="filters.category"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.category">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All categories" />
                         </SelectTrigger>
@@ -154,10 +151,7 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select
-                        v-model="filters.availability"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.availability">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All availability" />
                         </SelectTrigger>
@@ -172,10 +166,7 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select
-                        v-model="filters.sort"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.sort">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="Sort" />
                         </SelectTrigger>

@@ -117,10 +117,7 @@ function resetFilters(): void {
                         />
                     </div>
 
-                    <Select
-                        v-model="filters.category"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.category">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All categories" />
                         </SelectTrigger>
@@ -136,10 +133,7 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select
-                        v-model="filters.availability"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.availability">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All availability" />
                         </SelectTrigger>
@@ -154,10 +148,7 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
-                    <Select
-                        v-model="filters.sort"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.sort">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="Sort" />
                         </SelectTrigger>
@@ -205,6 +196,7 @@ function resetFilters(): void {
                         class="size-8"
                         :variant="view === 'grid' ? 'secondary' : 'ghost'"
                         aria-label="Grid view"
+                        :aria-pressed="view === 'grid'"
                         @click="view = 'grid'"
                     >
                         <LayoutGrid class="size-4" />
@@ -215,6 +207,7 @@ function resetFilters(): void {
                         class="size-8"
                         :variant="view === 'list' ? 'secondary' : 'ghost'"
                         aria-label="List view"
+                        :aria-pressed="view === 'list'"
                         @click="view = 'list'"
                     >
                         <List class="size-4" />
@@ -223,11 +216,107 @@ function resetFilters(): void {
             </div>
 
             <div
-                :class="
-                    view === 'grid'
-                        ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                        : 'flex flex-col gap-3'
-                "
+                v-if="view === 'list'"
+                class="overflow-hidden rounded-xl border bg-card shadow-sm"
+            >
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[760px] text-sm">
+                        <thead
+                            class="bg-muted/50 text-left text-xs text-muted-foreground uppercase"
+                        >
+                            <tr>
+                                <th class="px-4 py-3 font-medium">Book</th>
+                                <th class="px-4 py-3 font-medium">ISBN</th>
+                                <th class="px-4 py-3 font-medium">Category</th>
+                                <th class="px-4 py-3 text-center font-medium">
+                                    Copies
+                                </th>
+                                <th class="px-4 py-3 text-center font-medium">
+                                    Available
+                                </th>
+                                <th class="px-4 py-3 text-right font-medium">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr
+                                v-for="book in books.data"
+                                :key="book.id"
+                                class="transition-colors hover:bg-muted/30"
+                            >
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <BookCover
+                                            :src="book.cover_url"
+                                            :title="book.title"
+                                            class="h-14 w-10"
+                                        />
+                                        <div class="min-w-0">
+                                            <p class="truncate font-medium">
+                                                {{ book.title }}
+                                            </p>
+                                            <p
+                                                class="truncate text-xs text-muted-foreground"
+                                            >
+                                                {{ book.author }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td
+                                    class="px-4 py-3 text-xs text-muted-foreground"
+                                >
+                                    {{ book.isbn }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span
+                                        class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+                                    >
+                                        {{
+                                            book.category?.name ??
+                                            'Uncategorized'
+                                        }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    {{ book.copies_count ?? 0 }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <span
+                                        class="font-medium"
+                                        :class="
+                                            (book.available_copies_count ?? 0) >
+                                            0
+                                                ? 'text-[#57703a]'
+                                                : 'text-[#B4533F]'
+                                        "
+                                    >
+                                        {{ book.available_copies_count ?? 0 }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex justify-end gap-1">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            as-child
+                                        >
+                                            <Link :href="showBook(book.id)"
+                                                >View</Link
+                                            >
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div
+                v-else
+                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <div
                     v-for="book in books.data"
