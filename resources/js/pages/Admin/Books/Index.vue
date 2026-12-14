@@ -116,12 +116,12 @@ function resetFilters(): void {
             <CardHeader class="border-b">
                 <CardTitle class="flex items-center gap-2 text-base">
                     <SlidersHorizontal class="size-4" />
-                    Filters
+                    Find a book
                 </CardTitle>
             </CardHeader>
             <CardContent class="pt-4">
                 <form
-                    class="grid gap-3 lg:grid-cols-[1fr_180px_170px_190px_auto]"
+                    class="grid gap-3 lg:grid-cols-[1fr_180px_160px_150px_auto]"
                     @submit.prevent="applyFilters"
                 >
                     <div class="relative">
@@ -177,16 +177,16 @@ function resetFilters(): void {
                         @update:model-value="applyFilters"
                     >
                         <SelectTrigger class="w-full">
-                            <SelectValue placeholder="Sort by" />
+                            <SelectValue placeholder="Sort" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="title">Title A-Z</SelectItem>
-                            <SelectItem value="year">Newest First</SelectItem>
+                            <SelectItem value="title">Title A–Z</SelectItem>
+                            <SelectItem value="year">Newest first</SelectItem>
                         </SelectContent>
                     </Select>
 
                     <div class="flex gap-2">
-                        <Button type="submit">Apply</Button>
+                        <Button type="submit">Search</Button>
                         <Button
                             type="button"
                             variant="ghost"

@@ -45,3 +45,18 @@ test('administrators can sort books by newest publication year', function () {
             ->where('books.data.0.title', 'Newer Story')
             ->where('books.data.1.title', 'Older Story'));
 });
+
+test('administrators see twelve books per page', function () {
+    $admin = User::factory()->admin()->create();
+    Book::factory()->count(25)->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.books.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Books/Index')
+            ->where('books.from', 1)
+            ->where('books.to', 12)
+            ->where('books.total', 25)
+            ->where('books.per_page', 12));
+});

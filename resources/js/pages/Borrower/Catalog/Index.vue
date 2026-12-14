@@ -113,7 +113,7 @@ function resetFilters(): void {
                         <Input
                             v-model="filters.search"
                             class="pl-9"
-                            placeholder="Search title, author, ISBN, or keyword…"
+                            placeholder="Search title, author, or ISBN…"
                         />
                     </div>
 

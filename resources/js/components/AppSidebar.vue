@@ -2,7 +2,6 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BarChart3,
-    Bell,
     BookMarked,
     BookOpen,
     ClipboardList,
@@ -38,7 +37,6 @@ import { edit as adminSettings } from '@/routes/admin/settings';
 import { index as myBorrowings } from '@/routes/borrowings';
 import { index as catalog } from '@/routes/catalog';
 import { index as myFines } from '@/routes/fines';
-import { index as notifications } from '@/routes/notifications';
 import { index as myReservations } from '@/routes/reservations';
 import type { NavItem, User } from '@/types';
 
@@ -101,10 +99,6 @@ const borrowerNavGroups = computed<NavGroup[]>(() => [
             { title: 'My Reservations', href: myReservations(), icon: Clock },
             { title: 'My Fines', href: myFines(), icon: Wallet },
         ],
-    },
-    {
-        label: 'Updates',
-        items: [{ title: 'Notifications', href: notifications(), icon: Bell }],
     },
 ]);
 

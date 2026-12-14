@@ -53,7 +53,7 @@ class BookController extends Controller
                 fn (Builder $query) => $query->orderByDesc('publication_year'),
                 fn (Builder $query) => $query->orderBy('title'),
             )
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
         return Inertia::render('Admin/Books/Index', [
