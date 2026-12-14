@@ -87,9 +87,18 @@ function submit(): void {
                     id="cover_image"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    class="text-xs"
+                    class="peer sr-only"
                     @change="onCoverChange"
                 />
+                <label
+                    for="cover_image"
+                    class="flex min-h-10 cursor-pointer flex-col justify-center gap-0.5 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition duration-200 peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 hover:-translate-y-0.5 hover:border-ring hover:bg-muted/50 hover:shadow-md active:translate-y-0"
+                >
+                    <span class="font-medium">Choose image</span>
+                    <span class="text-xs break-all text-muted-foreground">
+                        {{ form.cover_image?.name ?? 'No file selected' }}
+                    </span>
+                </label>
                 <p class="text-[11px] text-muted-foreground">
                     JPG, PNG or WebP up to 4 MB.
                 </p>

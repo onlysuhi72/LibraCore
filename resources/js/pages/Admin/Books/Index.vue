@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { BookOpen, Plus, Search, SlidersHorizontal } from '@lucide/vue';
-import { reactive } from 'vue';
+import {
+    BookOpen,
+    LayoutGrid,
+    List,
+    Plus,
+    Search,
+    SlidersHorizontal,
+} from '@lucide/vue';
+import { reactive, ref, watch } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -41,6 +48,7 @@ const props = defineProps<{
         search: string;
         category: string | null;
         availability: string | null;
+        sort: string;
     };
 }>();
 
@@ -48,7 +56,18 @@ const filters = reactive({
     search: props.filters.search ?? '',
     category: props.filters.category ? String(props.filters.category) : 'all',
     availability: props.filters.availability ?? 'all',
+    sort: props.filters.sort ?? 'title',
 });
+
+type ViewMode = 'grid' | 'list';
+
+const storedView =
+    typeof window !== 'undefined'
+        ? localStorage.getItem('admin-books-view')
+        : null;
+const view = ref<ViewMode>(storedView === 'grid' ? 'grid' : 'list');
+
+watch(view, (value) => localStorage.setItem('admin-books-view', value));
 
 function applyFilters(): void {
     router.get(
@@ -60,6 +79,7 @@ function applyFilters(): void {
                 filters.availability === 'all'
                     ? undefined
                     : filters.availability,
+            sort: filters.sort === 'title' ? undefined : filters.sort,
         },
         { preserveState: true, replace: true },
     );
@@ -69,6 +89,7 @@ function resetFilters(): void {
     filters.search = '';
     filters.category = 'all';
     filters.availability = 'all';
+    filters.sort = 'title';
     applyFilters();
 }
 </script>
@@ -100,7 +121,7 @@ function resetFilters(): void {
             </CardHeader>
             <CardContent class="pt-4">
                 <form
-                    class="grid gap-3 md:grid-cols-[1fr_200px_180px_auto]"
+                    class="grid gap-3 lg:grid-cols-[1fr_180px_170px_190px_auto]"
                     @submit.prevent="applyFilters"
                 >
                     <div class="relative">
@@ -151,6 +172,19 @@ function resetFilters(): void {
                         </SelectContent>
                     </Select>
 
+                    <Select
+                        v-model="filters.sort"
+                        @update:model-value="applyFilters"
+                    >
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="Sort by" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="title">Title A-Z</SelectItem>
+                            <SelectItem value="year">Newest First</SelectItem>
+                        </SelectContent>
+                    </Select>
+
                     <div class="flex gap-2">
                         <Button type="submit">Apply</Button>
                         <Button
@@ -178,7 +212,40 @@ function resetFilters(): void {
         </EmptyState>
 
         <template v-else>
-            <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-sm text-muted-foreground">
+                    {{ books.total }} books found
+                </p>
+                <div class="flex rounded-lg border p-0.5">
+                    <Button
+                        type="button"
+                        size="icon"
+                        class="size-8"
+                        :variant="view === 'grid' ? 'secondary' : 'ghost'"
+                        aria-label="Grid view"
+                        :aria-pressed="view === 'grid'"
+                        @click="view = 'grid'"
+                    >
+                        <LayoutGrid class="size-4" />
+                    </Button>
+                    <Button
+                        type="button"
+                        size="icon"
+                        class="size-8"
+                        :variant="view === 'list' ? 'secondary' : 'ghost'"
+                        aria-label="List view"
+                        :aria-pressed="view === 'list'"
+                        @click="view = 'list'"
+                    >
+                        <List class="size-4" />
+                    </Button>
+                </div>
+            </div>
+
+            <div
+                v-if="view === 'list'"
+                class="overflow-hidden rounded-xl border bg-card shadow-sm"
+            >
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[760px] text-sm">
                         <thead
@@ -280,6 +347,69 @@ function resetFilters(): void {
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <div
+                v-else
+                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            >
+                <div
+                    v-for="book in books.data"
+                    :key="book.id"
+                    class="group flex min-w-0 gap-4 rounded-xl border bg-card p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                >
+                    <BookCover
+                        :src="book.cover_url"
+                        :title="book.title"
+                        class="h-32 w-22 shrink-0"
+                    />
+                    <div class="flex min-w-0 flex-1 flex-col">
+                        <Link
+                            :href="showBook(book.id)"
+                            class="line-clamp-2 font-semibold group-hover:underline"
+                        >
+                            {{ book.title }}
+                        </Link>
+                        <p
+                            class="mt-0.5 truncate text-sm text-muted-foreground"
+                        >
+                            {{ book.author }}
+                        </p>
+                        <p class="mt-1 truncate text-xs text-muted-foreground">
+                            {{ book.isbn }}
+                        </p>
+                        <span
+                            class="mt-2 w-fit rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+                        >
+                            {{ book.category?.name ?? 'Uncategorized' }}
+                        </span>
+                        <div
+                            class="mt-auto flex flex-wrap items-center gap-2 pt-3 text-xs"
+                        >
+                            <span class="text-muted-foreground">
+                                {{ book.copies_count ?? 0 }} copies
+                            </span>
+                            <span
+                                class="font-medium"
+                                :class="
+                                    (book.available_copies_count ?? 0) > 0
+                                        ? 'text-[#57703a]'
+                                        : 'text-[#B4533F]'
+                                "
+                            >
+                                {{ book.available_copies_count ?? 0 }} available
+                            </span>
+                        </div>
+                        <div class="mt-2 flex gap-1">
+                            <Button variant="ghost" size="sm" as-child>
+                                <Link :href="showBook(book.id)">View</Link>
+                            </Button>
+                            <Button variant="ghost" size="sm" as-child>
+                                <Link :href="editBook(book.id)">Edit</Link>
+                            </Button>
+                        </div>
+                    </div>
                 </div>
             </div>
 

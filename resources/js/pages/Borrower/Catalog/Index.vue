@@ -229,61 +229,60 @@ function resetFilters(): void {
                         : 'flex flex-col gap-3'
                 "
             >
-                <Link
+                <div
                     v-for="book in books.data"
                     :key="book.id"
-                    :href="showBook(book.id)"
-                    class="group flex gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
+                    class="group flex min-w-0 gap-4 rounded-xl border bg-card p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                     <BookCover
                         :src="book.cover_url"
                         :title="book.title"
-                        :class="
-                            view === 'grid'
-                                ? 'h-32 w-22 shrink-0'
-                                : 'h-24 w-16 shrink-0'
-                        "
+                        class="h-32 w-22 shrink-0"
                     />
                     <div class="flex min-w-0 flex-1 flex-col">
-                        <p
+                        <Link
+                            :href="showBook(book.id)"
                             class="line-clamp-2 font-semibold group-hover:underline"
                         >
                             {{ book.title }}
-                        </p>
+                        </Link>
                         <p
                             class="mt-0.5 truncate text-sm text-muted-foreground"
                         >
                             {{ book.author }}
                         </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            {{ book.publication_year ?? '—' }}
+                        <p class="mt-1 truncate text-xs text-muted-foreground">
+                            {{ book.isbn }}
                         </p>
-
-                        <div
-                            class="mt-auto flex flex-wrap items-center gap-1.5 pt-3"
+                        <span
+                            class="mt-2 w-fit rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
                         >
-                            <span
-                                class="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground"
-                            >
-                                {{ book.category?.name ?? 'Uncategorized' }}
+                            {{ book.category?.name ?? 'Uncategorized' }}
+                        </span>
+                        <div
+                            class="mt-auto flex flex-wrap items-center gap-2 pt-3 text-xs"
+                        >
+                            <span class="text-muted-foreground">
+                                {{ book.copies_count ?? 0 }} copies
                             </span>
                             <span
-                                class="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                                class="font-medium"
                                 :class="
                                     (book.available_copies_count ?? 0) > 0
-                                        ? 'bg-[#D2D8B3] text-[#33401f]'
-                                        : 'bg-[#EFD09E] text-[#5c4310]'
+                                        ? 'text-[#57703a]'
+                                        : 'text-[#B4533F]'
                                 "
                             >
-                                {{
-                                    (book.available_copies_count ?? 0) > 0
-                                        ? `${book.available_copies_count} available`
-                                        : 'Unavailable'
-                                }}
+                                {{ book.available_copies_count ?? 0 }} available
                             </span>
                         </div>
+                        <div class="mt-2 flex gap-1">
+                            <Button variant="ghost" size="sm" as-child>
+                                <Link :href="showBook(book.id)">View</Link>
+                            </Button>
+                        </div>
                     </div>
-                </Link>
+                </div>
             </div>
 
             <Pagination :paginator="books" />

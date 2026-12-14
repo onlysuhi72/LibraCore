@@ -25,6 +25,7 @@ class BookController extends Controller
         $search = trim((string) $request->input('search'));
         $category = $request->input('category');
         $availability = $request->input('availability');
+        $sort = $request->input('sort', 'title');
 
         $books = Book::query()
             ->with('category:id,name')
@@ -47,7 +48,11 @@ class BookController extends Controller
                 'copies',
                 fn (Builder $query) => $query->where('status', 'available'),
             ))
-            ->orderBy('title')
+            ->when(
+                $sort === 'year',
+                fn (Builder $query) => $query->orderByDesc('publication_year'),
+                fn (Builder $query) => $query->orderBy('title'),
+            )
             ->paginate(10)
             ->withQueryString();
 
@@ -58,6 +63,7 @@ class BookController extends Controller
                 'search' => $search,
                 'category' => $category,
                 'availability' => $availability,
+                'sort' => $sort,
             ],
         ]);
     }
