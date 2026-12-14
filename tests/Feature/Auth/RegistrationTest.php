@@ -13,7 +13,7 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new users are logged out and prompted to sign in', function () {
     Notification::fake();
 
     $response = $this->post(route('register.store'), [
@@ -23,9 +23,16 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('login', absolute: false));
+    $response->assertSessionHas('status', 'Your account has been created successfully. Please sign in to continue.');
+
+    $this->assertGuest();
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'role' => 'borrower',
+    ]);
+
     Notification::assertNothingSent();
 
-    $this->get(route('dashboard'))->assertOk();
+    $this->get(route('login'))->assertOk();
 });

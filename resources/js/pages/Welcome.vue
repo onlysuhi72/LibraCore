@@ -18,7 +18,7 @@ import {
 } from '@lucide/vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Button } from '@/components/ui/button';
-import { dashboard, login, register } from '@/routes';
+import { dashboard, register, signIn } from '@/routes';
 
 const props = defineProps<{
     overview: {
@@ -102,7 +102,7 @@ const footerLinks = [
     {
         title: 'Get started',
         links: [
-            { label: 'Sign in', href: login() },
+            { label: 'Sign in', href: signIn() },
             { label: 'Create account', href: register() },
             { label: 'Dashboard', href: dashboard() },
         ],
@@ -176,7 +176,7 @@ const roles = [
 
                 <div class="flex items-center gap-2">
                     <Button variant="ghost" as-child>
-                        <Link :href="login()">Sign in</Link>
+                        <Link :href="signIn()">Sign in</Link>
                     </Button>
                     <Button as-child>
                         <Link :href="register()">Create account</Link>
@@ -233,7 +233,7 @@ const roles = [
                                 </Link>
                             </Button>
                             <Button size="lg" variant="outline" as-child>
-                                <Link :href="login()">Staff sign in</Link>
+                                <Link :href="signIn()">Staff sign in</Link>
                             </Button>
                         </div>
 
@@ -555,7 +555,7 @@ const roles = [
                                 class="bg-[#D4AA7D] text-[#272727] hover:bg-[#EFD09E]"
                                 as-child
                             >
-                                <Link :href="login()">Sign in</Link>
+                                <Link :href="signIn()">Sign in</Link>
                             </Button>
                             <Button
                                 variant="ghost"
