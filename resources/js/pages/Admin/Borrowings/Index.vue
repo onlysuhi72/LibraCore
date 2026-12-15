@@ -19,6 +19,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showBorrower } from '@/routes/admin/borrowers';
@@ -70,7 +71,21 @@ const tabs = [
     { key: 'history', label: 'History', count: props.counts.history },
 ];
 
+function searchBorrowings(): void {
+    router.get(
+        borrowingsIndex.url(),
+        { tab: props.tab, search: search.value || undefined },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+const cancelDebouncedSearch = useDebouncedSearch(
+    () => search.value,
+    searchBorrowings,
+);
+
 function changeTab(tab: string): void {
+    cancelDebouncedSearch();
     router.get(
         borrowingsIndex.url(),
         { tab, search: search.value || undefined },
@@ -79,10 +94,11 @@ function changeTab(tab: string): void {
 }
 
 function applySearch(): void {
+    cancelDebouncedSearch();
     router.get(
         borrowingsIndex.url(),
         { tab: props.tab, search: search.value || undefined },
-        { preserveState: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 

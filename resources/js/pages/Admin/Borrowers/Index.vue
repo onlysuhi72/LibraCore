@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Search, UserCheck, UserX, Users } from '@lucide/vue';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import Pagination from '@/components/library/Pagination.vue';
@@ -17,6 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import { formatCurrency } from '@/lib/format';
 import { dashboard } from '@/routes';
 import {
@@ -45,14 +46,36 @@ const filters = reactive({
     status: props.filters.status ?? 'all',
 });
 
+const appliedStatus = ref(filters.status);
+
+function searchBorrowers(): void {
+    router.get(
+        borrowersIndex.url(),
+        {
+            search: filters.search || undefined,
+            status:
+                appliedStatus.value === 'all' ? undefined : appliedStatus.value,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+const cancelDebouncedSearch = useDebouncedSearch(
+    () => filters.search,
+    searchBorrowers,
+);
+
 function applyFilters(): void {
+    cancelDebouncedSearch();
+    appliedStatus.value = filters.status;
+
     router.get(
         borrowersIndex.url(),
         {
             search: filters.search || undefined,
             status: filters.status === 'all' ? undefined : filters.status,
         },
-        { preserveState: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 </script>
@@ -107,10 +130,7 @@ function applyFilters(): void {
                         />
                     </div>
 
-                    <Select
-                        v-model="filters.status"
-                        @update:model-value="applyFilters"
-                    >
+                    <Select v-model="filters.status">
                         <SelectTrigger class="w-full">
                             <SelectValue placeholder="All statuses" />
                         </SelectTrigger>

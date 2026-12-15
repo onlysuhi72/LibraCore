@@ -11,6 +11,7 @@ import StatusBadge from '@/components/library/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showBorrower } from '@/routes/admin/borrowers';
@@ -48,15 +49,34 @@ const tabs = [
     { key: 'waived', label: 'Waived' },
 ];
 
-function changeTab(status: string): void {
-    router.get(finesIndex.url(), { status }, { preserveState: true });
-}
-
-function applySearch(): void {
+function searchFines(): void {
     router.get(
         finesIndex.url(),
         { status: props.status, search: search.value || undefined },
-        { preserveState: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+const cancelDebouncedSearch = useDebouncedSearch(
+    () => search.value,
+    searchFines,
+);
+
+function changeTab(status: string): void {
+    cancelDebouncedSearch();
+    router.get(
+        finesIndex.url(),
+        { status, search: search.value || undefined },
+        { preserveState: true, preserveScroll: true },
+    );
+}
+
+function applySearch(): void {
+    cancelDebouncedSearch();
+    router.get(
+        finesIndex.url(),
+        { status: props.status, search: search.value || undefined },
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 
@@ -145,7 +165,7 @@ function confirmWaive(): void {
             <CardHeader
                 class="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div class="flex rounded-lg bg-muted p-1">
+                <div class="flex w-fit rounded-lg bg-muted p-1">
                     <button
                         v-for="tab in tabs"
                         :key="tab.key"

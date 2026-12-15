@@ -23,6 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import { dashboard } from '@/routes';
 import {
     create as createBook,
@@ -59,6 +60,12 @@ const filters = reactive({
     sort: props.filters.sort ?? 'title',
 });
 
+const appliedFilters = reactive({
+    category: filters.category,
+    availability: filters.availability,
+    sort: filters.sort,
+});
+
 type ViewMode = 'grid' | 'list';
 
 const storedView =
@@ -69,7 +76,39 @@ const view = ref<ViewMode>(storedView === 'grid' ? 'grid' : 'list');
 
 watch(view, (value) => localStorage.setItem('admin-books-view', value));
 
+function searchBooks(): void {
+    router.get(
+        booksIndex.url(),
+        {
+            search: filters.search || undefined,
+            category:
+                appliedFilters.category === 'all'
+                    ? undefined
+                    : appliedFilters.category,
+            availability:
+                appliedFilters.availability === 'all'
+                    ? undefined
+                    : appliedFilters.availability,
+            sort:
+                appliedFilters.sort === 'title'
+                    ? undefined
+                    : appliedFilters.sort,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+const cancelDebouncedSearch = useDebouncedSearch(
+    () => filters.search,
+    searchBooks,
+);
+
 function applyFilters(): void {
+    cancelDebouncedSearch();
+    appliedFilters.category = filters.category;
+    appliedFilters.availability = filters.availability;
+    appliedFilters.sort = filters.sort;
+
     router.get(
         booksIndex.url(),
         {
@@ -81,7 +120,7 @@ function applyFilters(): void {
                     : filters.availability,
             sort: filters.sort === 'title' ? undefined : filters.sort,
         },
-        { preserveState: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 

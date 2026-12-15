@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import { dashboard } from '@/routes';
 import { index as catalogIndex, show as showBook } from '@/routes/catalog';
 import type { Book, Category, Paginator } from '@/types';
@@ -50,6 +51,12 @@ const filters = reactive({
     sort: props.filters.sort ?? 'title',
 });
 
+const appliedFilters = reactive({
+    category: filters.category,
+    availability: filters.availability,
+    sort: filters.sort,
+});
+
 type ViewMode = 'grid' | 'list';
 
 const view = ref<ViewMode>(
@@ -60,7 +67,39 @@ const view = ref<ViewMode>(
 
 watch(view, (value) => localStorage.setItem('catalog-view', value));
 
+function searchCatalog(): void {
+    router.get(
+        catalogIndex.url(),
+        {
+            search: filters.search || undefined,
+            category:
+                appliedFilters.category === 'all'
+                    ? undefined
+                    : appliedFilters.category,
+            availability:
+                appliedFilters.availability === 'all'
+                    ? undefined
+                    : appliedFilters.availability,
+            sort:
+                appliedFilters.sort === 'title'
+                    ? undefined
+                    : appliedFilters.sort,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+const cancelDebouncedSearch = useDebouncedSearch(
+    () => filters.search,
+    searchCatalog,
+);
+
 function applyFilters(): void {
+    cancelDebouncedSearch();
+    appliedFilters.category = filters.category;
+    appliedFilters.availability = filters.availability;
+    appliedFilters.sort = filters.sort;
+
     router.get(
         catalogIndex.url(),
         {
@@ -72,7 +111,7 @@ function applyFilters(): void {
                     : filters.availability,
             sort: filters.sort === 'title' ? undefined : filters.sort,
         },
-        { preserveState: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 

@@ -135,12 +135,19 @@ const roles = [
         check: 'text-[#5c6b3a]',
     },
 ];
+
+function scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 </script>
 
 <template>
     <Head title="LibraCore" />
 
-    <div class="min-h-screen scroll-smooth bg-[#f7f5f0] text-[#272727]">
+    <div
+        id="top"
+        class="min-h-screen scroll-smooth bg-[#f7f5f0] text-[#272727]"
+    >
         <!-- Navbar -->
         <header
             class="sticky top-0 z-50 border-b border-[#e3dfd5]/70 bg-[#f7f5f0]/80 backdrop-blur-md"
@@ -148,7 +155,12 @@ const roles = [
             <div
                 class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4"
             >
-                <div class="flex items-center gap-3">
+                <a
+                    href="#top"
+                    class="flex items-center gap-3 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a6234]"
+                    aria-label="LibraCore, scroll to top"
+                    @click.prevent="scrollToTop"
+                >
                     <AppLogoIcon class="size-10" />
                     <div class="leading-tight">
                         <p class="text-lg font-semibold tracking-tight">
@@ -158,7 +170,7 @@ const roles = [
                             Library Management System
                         </p>
                     </div>
-                </div>
+                </a>
 
                 <nav
                     class="hidden items-center gap-6 text-sm text-[#6b675f] md:flex"
@@ -629,13 +641,21 @@ const roles = [
 
             <div class="border-t border-[#e3dfd5]">
                 <div
-                    class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-[#6b675f] sm:flex-row"
+                    class="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-3 px-6 py-5 text-xs text-[#6b675f] sm:grid-cols-[1fr_auto_1fr]"
                 >
-                    <p>
+                    <img
+                        src="/images/magellan-logo.png"
+                        alt="Magellan"
+                        class="mx-auto h-auto w-56 max-w-full bg-transparent object-contain object-left sm:mx-0"
+                        loading="lazy"
+                    />
+                    <p class="text-center">
                         © {{ new Date().getFullYear() }} LibraCore | Library
                         management made simple.
                     </p>
-                    <div class="flex items-center gap-2">
+                    <div
+                        class="flex items-center justify-center gap-2 sm:justify-end"
+                    >
                         <span class="size-2.5 rounded-full bg-[#272727]" />
                         <span class="size-2.5 rounded-full bg-[#D4AA7D]" />
                         <span class="size-2.5 rounded-full bg-[#EFD09E]" />

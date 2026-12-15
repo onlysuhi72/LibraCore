@@ -110,5 +110,13 @@ defineOptions({
                 >Log in</TextLink
             >
         </div>
+
+        <div class="mt-2 flex justify-center border-t border-border/60 pt-4">
+            <img
+                src="/images/magellan-logo.png"
+                alt="Magellan"
+                class="h-auto w-48 max-w-full bg-transparent object-contain"
+            />
+        </div>
     </Form>
 </template>
