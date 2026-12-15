@@ -6,12 +6,16 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\EmailVerificationService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
+
+    public function __construct(private EmailVerificationService $emailVerification) {}
 
     /**
      * Validate and create a newly registered user.
@@ -25,12 +29,22 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-            'phone' => $input['phone'] ?? null,
-            'role' => UserRole::Borrower,
-        ]);
+        $user = DB::transaction(function () use ($input): User {
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+                'phone' => $input['phone'] ?? null,
+                'role' => UserRole::Borrower,
+            ]);
+
+            $this->emailVerification->sendCode($user);
+
+            return $user;
+        });
+
+        session()->put('pending_email_verification_user_id', $user->id);
+
+        return $user;
     }
 }

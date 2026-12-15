@@ -31,6 +31,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => UserRole::Borrower,
+            'email_verified_at' => now(),
             'phone' => fake()->phoneNumber(),
             'address' => fake()->address(),
             'is_active' => true,

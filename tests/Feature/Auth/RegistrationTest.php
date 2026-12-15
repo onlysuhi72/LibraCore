@@ -1,6 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Notification;
+use App\Mail\EmailVerificationCodeMail;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -13,8 +14,8 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users are logged out and prompted to sign in', function () {
-    Notification::fake();
+test('new users must verify their email before signing in', function () {
+    Mail::fake();
 
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
@@ -23,16 +24,17 @@ test('new users are logged out and prompted to sign in', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $response->assertRedirect(route('login', absolute: false));
-    $response->assertSessionHas('status', 'Your account has been created successfully. Please sign in to continue.');
+    $response->assertRedirect(route('email-verification.notice', absolute: false));
 
     $this->assertGuest();
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'role' => 'borrower',
+        'email_verified_at' => null,
     ]);
+    $this->assertSessionHas('pending_email_verification_user_id');
 
-    Notification::assertNothingSent();
+    Mail::assertSent(EmailVerificationCodeMail::class, fn (EmailVerificationCodeMail $mail): bool => $mail->hasTo('test@example.com'));
 
     $this->get(route('login'))->assertOk();
 });
