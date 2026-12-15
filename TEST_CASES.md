@@ -18,14 +18,18 @@ Open **http://localhost:8000**.
 
 ### 2. Demo accounts
 
-| Role     | Email                   | Password   |
-| -------- | ----------------------- | ---------- |
-| Admin    | `admin@libracore.test`  | `password` |
-| Borrower | `maria@libracore.test`  | `password` |
-| Borrower | `juan@libracore.test`   | `password` |
-| Borrower | `ana@libracore.test`    | `password` |
-| Borrower | `carlos@libracore.test` | `password` |
-| Borrower | `liza@libracore.test`   | `password` |
+| Role     | Email                   | Password   | Seeded state                                                           |
+| -------- | ----------------------- | ---------- | ---------------------------------------------------------------------- |
+| Admin    | `admin@libracore.test`  | `password` | Library staff account                                                  |
+| Borrower | `maria@libracore.test`  | `password` | Active loan due in 10 days                                             |
+| Borrower | `juan@libracore.test`   | `password` | Overdue loan with an unpaid fine                                       |
+| Borrower | `ana@libracore.test`    | `password` | Returned loan with a paid fine; queued reservation                     |
+| Borrower | `carlos@libracore.test` | `password` | Pending borrowing request                                              |
+| Borrower | `liza@libracore.test`   | `password` | Pending request; first in a reservation queue                          |
+| Borrower | `rosa@libracore.test`   | `password` | Two active loans: one due tomorrow, one with a pending renewal         |
+| Borrower | `marco@libracore.test`  | `password` | Overdue loan with an unpaid fine; one active loan                      |
+| Borrower | `grace@libracore.test`  | `password` | Reservation ready for pickup; waived fine in history                   |
+| Borrower | `ben@libracore.test`    | `password` | Pending request, queued reservation, and a rejected request in history |
 
 ### 3. Reset test data (optional)
 

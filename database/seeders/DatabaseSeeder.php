@@ -41,11 +41,15 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Ana Reyes', 'email' => 'ana@libracore.test'],
             ['name' => 'Carlos Mendoza', 'email' => 'carlos@libracore.test'],
             ['name' => 'Liza Fernandez', 'email' => 'liza@libracore.test'],
+            ['name' => 'Rosa Villanueva', 'email' => 'rosa@libracore.test', 'address' => 'Makati City, Metro Manila'],
+            ['name' => 'Marco Bautista', 'email' => 'marco@libracore.test', 'address' => 'Pasig City, Metro Manila'],
+            ['name' => 'Grace Lim', 'email' => 'grace@libracore.test', 'address' => 'Taguig City, Metro Manila'],
+            ['name' => 'Ben Torres', 'email' => 'ben@libracore.test', 'address' => 'Mandaluyong City, Metro Manila'],
         ])->map(fn (array $attributes): User => User::factory()->create([
             'name' => $attributes['name'],
             'email' => $attributes['email'],
             'phone' => '0917'.random_int(1000000, 9999999),
-            'address' => 'Quezon City, Metro Manila',
+            'address' => $attributes['address'] ?? 'Quezon City, Metro Manila',
         ]));
 
         $categories = collect([
@@ -117,6 +121,7 @@ class DatabaseSeeder extends Seeder
         });
 
         $this->seedDemoCirculation($admin, $borrowers);
+        $this->seedAdditionalScenarios($borrowers);
 
         Activity::create([
             'user_id' => $admin->id,
@@ -232,6 +237,175 @@ class DatabaseSeeder extends Seeder
             'user_id' => $borrowers[1]->id,
             'action' => 'borrowing.overdue',
             'description' => "{$borrowers[1]->name}'s loan of \"{$overdueBook->title}\" became overdue.",
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, User>  $borrowers
+     */
+    private function seedAdditionalScenarios($borrowers): void
+    {
+        $this->seedDueSoonAndRenewalLoans($borrowers[5]);
+        $this->seedSecondOverdueBorrower($borrowers[6]);
+        $this->seedReadyReservationBorrower($borrowers[7]);
+        $this->seedNewMemberWithHistory($borrowers[8]);
+    }
+
+    private function seedDueSoonAndRenewalLoans(User $borrower): void
+    {
+        $dueSoonBook = Book::where('title', 'Project Hail Mary')->firstOrFail();
+        $dueSoonCopy = $dueSoonBook->copies()->firstOrFail();
+        $dueSoonCopy->update(['status' => BookCopyStatus::Borrowed]);
+
+        BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $dueSoonBook->id,
+            'book_copy_id' => $dueSoonCopy->id,
+            'status' => BorrowingStatus::Approved,
+            'requested_at' => now()->subDays(14),
+            'approved_at' => now()->subDays(13),
+            'borrowed_at' => today()->subDays(13),
+            'due_date' => today()->addDay(),
+        ]);
+
+        $renewalBook = Book::where('title', 'Deep Work')->firstOrFail();
+        $renewalCopy = $renewalBook->copies()->firstOrFail();
+        $renewalCopy->update(['status' => BookCopyStatus::Borrowed]);
+
+        BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $renewalBook->id,
+            'book_copy_id' => $renewalCopy->id,
+            'status' => BorrowingStatus::Approved,
+            'requested_at' => now()->subDays(7),
+            'approved_at' => now()->subDays(6),
+            'borrowed_at' => today()->subDays(6),
+            'due_date' => today()->addDays(8),
+            'renewal_requested_at' => now()->subDay(),
+        ]);
+
+        Activity::create([
+            'user_id' => $borrower->id,
+            'action' => 'borrowing.renewal_requested',
+            'description' => "{$borrower->name} requested a renewal for \"{$renewalBook->title}\".",
+        ]);
+    }
+
+    private function seedSecondOverdueBorrower(User $borrower): void
+    {
+        $overdueBook = Book::where('title', 'The Hobbit')->firstOrFail();
+        $overdueCopy = $overdueBook->copies()->firstOrFail();
+        $overdueCopy->update(['status' => BookCopyStatus::Borrowed]);
+
+        $overdue = BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $overdueBook->id,
+            'book_copy_id' => $overdueCopy->id,
+            'status' => BorrowingStatus::Overdue,
+            'requested_at' => now()->subDays(20),
+            'approved_at' => now()->subDays(19),
+            'borrowed_at' => today()->subDays(19),
+            'due_date' => today()->subDays(5),
+        ]);
+
+        Fine::create([
+            'user_id' => $borrower->id,
+            'borrowing_transaction_id' => $overdue->id,
+            'amount' => 25.00,
+            'days_late' => 5,
+            'status' => FineStatus::Unpaid,
+            'assessed_at' => now()->subDay(),
+        ]);
+
+        $activeBook = Book::where('title', '1984')->firstOrFail();
+        $activeCopy = $activeBook->copies()->firstOrFail();
+        $activeCopy->update(['status' => BookCopyStatus::Borrowed]);
+
+        BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $activeBook->id,
+            'book_copy_id' => $activeCopy->id,
+            'status' => BorrowingStatus::Approved,
+            'requested_at' => now()->subDays(11),
+            'approved_at' => now()->subDays(10),
+            'borrowed_at' => today()->subDays(10),
+            'due_date' => today()->addDays(4),
+        ]);
+
+        Activity::create([
+            'user_id' => $borrower->id,
+            'action' => 'borrowing.overdue',
+            'description' => "{$borrower->name}'s loan of \"{$overdueBook->title}\" became overdue.",
+        ]);
+    }
+
+    private function seedReadyReservationBorrower(User $borrower): void
+    {
+        $returnedBook = Book::where('title', 'The Little Prince')->firstOrFail();
+        $returned = BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $returnedBook->id,
+            'book_copy_id' => $returnedBook->copies()->firstOrFail()->id,
+            'status' => BorrowingStatus::Returned,
+            'requested_at' => now()->subDays(26),
+            'approved_at' => now()->subDays(25),
+            'borrowed_at' => today()->subDays(25),
+            'due_date' => today()->subDays(11),
+            'returned_at' => now()->subDays(9),
+        ]);
+
+        Fine::create([
+            'user_id' => $borrower->id,
+            'borrowing_transaction_id' => $returned->id,
+            'amount' => 10.00,
+            'days_late' => 2,
+            'status' => FineStatus::Waived,
+            'assessed_at' => now()->subDays(9),
+        ]);
+
+        $readyBook = Book::where('title', 'Educated')->firstOrFail();
+        Reservation::create([
+            'user_id' => $borrower->id,
+            'book_id' => $readyBook->id,
+            'status' => ReservationStatus::Ready,
+            'requested_at' => now()->subDays(4),
+            'ready_at' => now()->subHours(8),
+            'notified_at' => now()->subHours(8),
+            'expires_at' => now()->addDays(2),
+        ]);
+
+        Activity::create([
+            'user_id' => null,
+            'action' => 'reservation.ready',
+            'description' => "\"{$readyBook->title}\" is available for {$borrower->name}'s reservation.",
+        ]);
+    }
+
+    private function seedNewMemberWithHistory(User $borrower): void
+    {
+        $pendingBook = Book::where('title', 'Thinking, Fast and Slow')->firstOrFail();
+        BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $pendingBook->id,
+            'status' => BorrowingStatus::Pending,
+            'requested_at' => now()->subHours(3),
+        ]);
+
+        $queuedBook = Book::where('title', 'The Silent Patient')->firstOrFail();
+        Reservation::create([
+            'user_id' => $borrower->id,
+            'book_id' => $queuedBook->id,
+            'status' => ReservationStatus::Pending,
+            'requested_at' => now()->subHours(4),
+        ]);
+
+        $rejectedBook = Book::where('title', 'Cosmos')->firstOrFail();
+        BorrowingTransaction::create([
+            'user_id' => $borrower->id,
+            'book_id' => $rejectedBook->id,
+            'status' => BorrowingStatus::Rejected,
+            'requested_at' => now()->subDays(9),
+            'rejection_reason' => 'All copies were on loan at the time of review.',
         ]);
     }
 }
