@@ -1,12 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
 
-defineProps<{
+const props = defineProps<{
     title?: string;
     description?: string;
 }>();
+
+const largeLogoPages = [
+    'Log in to your account',
+    'Create an account',
+    'Confirm password',
+];
+
+const hasLargeLogo = computed<boolean>(() =>
+    largeLogoPages.includes(props.title ?? ''),
+);
 </script>
 
 <template>
@@ -22,12 +33,7 @@ defineProps<{
                     >
                         <div
                             class="mb-1 flex items-center justify-center rounded-md"
-                            :class="
-                                title === 'Log in to your account' ||
-                                title === 'Create an account'
-                                    ? 'size-17'
-                                    : 'size-9'
-                            "
+                            :class="hasLargeLogo ? 'size-17' : 'size-9'"
                         >
                             <AppLogoIcon
                                 class="size-full fill-current text-[var(--foreground)] dark:text-white"
