@@ -32,7 +32,7 @@ test('new users must verify their email before signing in', function () {
         'role' => 'borrower',
         'email_verified_at' => null,
     ]);
-    $this->assertSessionHas('pending_email_verification_user_id');
+    $response->assertSessionHas('pending_email_verification_user_id');
 
     Mail::assertSent(EmailVerificationCodeMail::class, fn (EmailVerificationCodeMail $mail): bool => $mail->hasTo('test@example.com'));
 
