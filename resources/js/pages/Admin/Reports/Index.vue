@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import {
     BarChart3,
     BookOpen,
@@ -94,12 +94,15 @@ function printReport(): void {
                     Print / PDF
                 </Button>
                 <Button as-child>
-                    <Link
-                        :href="exportReport({ query: { type: 'inventory' } })"
+                    <a
+                        :href="
+                            exportReport.url({ query: { type: 'inventory' } })
+                        "
+                        download
                     >
                         <Download class="size-4" />
                         Export CSV
-                    </Link>
+                    </a>
                 </Button>
             </template>
         </PageHeader>
@@ -145,14 +148,17 @@ function printReport(): void {
                         >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link
+                        <a
                             :href="
-                                exportReport({ query: { type: 'inventory' } })
+                                exportReport.url({
+                                    query: { type: 'inventory' },
+                                })
                             "
+                            download
                         >
                             <Download class="size-3.5" />
                             CSV
-                        </Link>
+                        </a>
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -215,12 +221,15 @@ function printReport(): void {
                         >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link
-                            :href="exportReport({ query: { type: 'popular' } })"
+                        <a
+                            :href="
+                                exportReport.url({ query: { type: 'popular' } })
+                            "
+                            download
                         >
                             <Download class="size-3.5" />
                             CSV
-                        </Link>
+                        </a>
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -265,12 +274,15 @@ function printReport(): void {
                         >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link
-                            :href="exportReport({ query: { type: 'overdue' } })"
+                        <a
+                            :href="
+                                exportReport.url({ query: { type: 'overdue' } })
+                            "
+                            download
                         >
                             <Download class="size-3.5" />
                             CSV
-                        </Link>
+                        </a>
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -328,14 +340,17 @@ function printReport(): void {
                         >
                     </div>
                     <Button variant="outline" size="sm" as-child>
-                        <Link
+                        <a
                             :href="
-                                exportReport({ query: { type: 'borrowers' } })
+                                exportReport.url({
+                                    query: { type: 'borrowers' },
+                                })
                             "
+                            download
                         >
                             <Download class="size-3.5" />
                             CSV
-                        </Link>
+                        </a>
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -407,12 +422,15 @@ function printReport(): void {
                     >
                 </div>
                 <Button variant="outline" size="sm" as-child>
-                    <Link
-                        :href="exportReport({ query: { type: 'borrowings' } })"
+                    <a
+                        :href="
+                            exportReport.url({ query: { type: 'borrowings' } })
+                        "
+                        download
                     >
                         <Download class="size-3.5" />
                         Export CSV
-                    </Link>
+                    </a>
                 </Button>
             </CardHeader>
         </Card>
