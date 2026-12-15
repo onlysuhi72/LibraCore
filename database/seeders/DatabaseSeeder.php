@@ -18,6 +18,8 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -103,6 +105,7 @@ class DatabaseSeeder extends Seeder
                 'publisher' => 'LibraCore Press',
                 'publication_year' => $year,
                 'description' => "{$title} by {$author}. A featured title in our {$category} collection.",
+                'cover_image' => $this->seedCoverImage($title),
             ]);
 
             $copyCount = 2 + ($index % 3);
@@ -238,6 +241,30 @@ class DatabaseSeeder extends Seeder
             'action' => 'borrowing.overdue',
             'description' => "{$borrowers[1]->name}'s loan of \"{$overdueBook->title}\" became overdue.",
         ]);
+    }
+
+    private function seedCoverImage(string $title): ?string
+    {
+        $slug = Str::slug($title);
+        $disk = Storage::disk('public');
+
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            $source = database_path("seeders/covers/{$slug}.{$extension}");
+
+            if (! File::exists($source)) {
+                continue;
+            }
+
+            $path = "covers/{$slug}.{$extension}";
+
+            if (! $disk->exists($path)) {
+                $disk->put($path, File::get($source));
+            }
+
+            return $path;
+        }
+
+        return null;
     }
 
     /**

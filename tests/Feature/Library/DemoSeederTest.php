@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\Book;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    Storage::fake('public');
     Cache::forget('library-settings');
 
     $this->seed();
@@ -33,4 +36,13 @@ test('the demo seeder creates a borrower for every circulation scenario', functi
     expect($ben->borrowings()->where('status', 'pending')->exists())->toBeTrue()
         ->and($ben->borrowings()->where('status', 'rejected')->whereNotNull('rejection_reason')->exists())->toBeTrue()
         ->and($ben->reservations()->where('status', 'pending')->exists())->toBeTrue();
+});
+
+test('the demo seeder installs a cover image for every catalog title', function () {
+    expect(Book::whereNotNull('cover_image')->count())->toBe(24);
+
+    $book = Book::where('title', 'Project Hail Mary')->sole();
+
+    expect($book->cover_image)->toBe('covers/project-hail-mary.jpg')
+        ->and(Storage::disk('public')->exists($book->cover_image))->toBeTrue();
 });
