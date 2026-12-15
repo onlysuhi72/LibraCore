@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { Bell, CheckCheck } from '@lucide/vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -7,7 +7,11 @@ import Pagination from '@/components/library/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/format';
-import { index as notificationsIndex, readAll } from '@/routes/notifications';
+import {
+    index as notificationsIndex,
+    read as markRead,
+    readAll,
+} from '@/routes/notifications';
 import type { AppNotification, Paginator } from '@/types';
 
 defineOptions({
@@ -23,6 +27,31 @@ defineProps<{
 
 function markAllRead(): void {
     router.post(readAll.url(), {}, { preserveScroll: true });
+}
+
+function openNotification(notification: AppNotification): void {
+    const url = notification.data.url;
+
+    if (notification.read_at) {
+        if (url) {
+            router.visit(url);
+        }
+
+        return;
+    }
+
+    router.patch(
+        markRead.url(notification.id),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                if (url) {
+                    router.visit(url);
+                }
+            },
+        },
+    );
 }
 </script>
 
@@ -53,26 +82,27 @@ function markAllRead(): void {
             :icon="Bell"
         />
 
-        <Card v-else>
-            <CardContent class="divide-y pt-6">
+        <Card v-else class="gap-0 overflow-hidden py-0">
+            <CardContent class="divide-y p-0">
                 <div
                     v-for="notification in notifications.data"
                     :key="notification.id"
-                    class="flex gap-3 py-4 first:pt-0 last:pb-0"
+                    class="flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50"
+                    @click="openNotification(notification)"
                 >
                     <div
-                        class="mt-1 flex size-9 shrink-0 items-center justify-center rounded-full"
+                        class="flex size-8 shrink-0 items-center justify-center rounded-full"
                         :class="
                             notification.read_at
                                 ? 'bg-muted text-muted-foreground'
                                 : 'bg-[#D4AA7D]/25 text-[#8a6234] dark:text-[#D4AA7D]'
                         "
                     >
-                        <Bell class="size-4" />
+                        <Bell class="size-3.5" />
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="font-medium">
+                            <p class="text-sm font-medium">
                                 {{ notification.data.title }}
                             </p>
                             <span
@@ -82,10 +112,10 @@ function markAllRead(): void {
                                 New
                             </span>
                         </div>
-                        <p class="mt-0.5 text-sm text-muted-foreground">
+                        <p class="line-clamp-2 text-xs text-muted-foreground">
                             {{ notification.data.message }}
                         </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
+                        <p class="mt-0.5 text-[11px] text-muted-foreground">
                             {{ formatDateTime(notification.created_at) }}
                         </p>
                     </div>
@@ -93,10 +123,10 @@ function markAllRead(): void {
                         v-if="notification.data.url"
                         variant="ghost"
                         size="sm"
-                        class="shrink-0"
-                        as-child
+                        class="h-7 shrink-0 px-2 text-xs"
+                        @click.stop="openNotification(notification)"
                     >
-                        <Link :href="notification.data.url">View</Link>
+                        View
                     </Button>
                 </div>
             </CardContent>

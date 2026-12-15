@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
+use App\Enums\ReservationStatus;
 use App\Models\Book;
 use App\Models\BorrowingTransaction;
 use App\Models\LibrarySetting;
+use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\LibraryNotification;
 use Illuminate\Support\Facades\DB;
@@ -129,6 +131,32 @@ class BorrowingService
             ));
 
             return $transaction->refresh();
+        });
+    }
+
+    public function pickupReservation(Reservation $reservation, User $admin): BorrowingTransaction
+    {
+        return DB::transaction(function () use ($reservation, $admin): BorrowingTransaction {
+            $reservation = Reservation::query()
+                ->lockForUpdate()
+                ->findOrFail($reservation->id);
+
+            if ($reservation->status !== ReservationStatus::Ready) {
+                throw ValidationException::withMessages([
+                    'reservation' => 'Only ready reservations can be picked up.',
+                ]);
+            }
+
+            $transaction = $reservation->user->borrowings()
+                ->where('book_id', $reservation->book_id)
+                ->where('status', BorrowingStatus::Pending)
+                ->first();
+
+            if ($transaction === null) {
+                $transaction = $this->request($reservation->user, $reservation->book);
+            }
+
+            return $this->approve($transaction, $admin);
         });
     }
 

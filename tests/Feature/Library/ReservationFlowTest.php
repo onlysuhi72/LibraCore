@@ -98,6 +98,80 @@ test('returning a book marks the next reservation ready', function () {
         ->and($copy->refresh()->status)->toBe(BookCopyStatus::Available);
 });
 
+test('an administrator can pick up a ready reservation and start a borrowing', function () {
+    $admin = User::factory()->admin()->create();
+    $borrower = User::factory()->create();
+    $book = Book::factory()->create();
+    $copy = BookCopy::factory()->for($book)->create();
+    $reservation = Reservation::factory()->for($borrower)->for($book)->create([
+        'status' => ReservationStatus::Ready,
+        'ready_at' => now(),
+        'expires_at' => now()->addDays(3),
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.reservations.pickup', $reservation))
+        ->assertRedirect();
+
+    $transaction = BorrowingTransaction::sole();
+
+    expect($reservation->refresh()->status)->toBe(ReservationStatus::Fulfilled)
+        ->and($transaction->status)->toBe(BorrowingStatus::Approved)
+        ->and($transaction->book_copy_id)->toBe($copy->id)
+        ->and($copy->refresh()->status)->toBe(BookCopyStatus::Borrowed);
+});
+
+test('picking up a reservation reuses an existing pending borrowing request', function () {
+    $admin = User::factory()->admin()->create();
+    $borrower = User::factory()->create();
+    $book = Book::factory()->create();
+    $copy = BookCopy::factory()->for($book)->create();
+    $reservation = Reservation::factory()->for($borrower)->for($book)->create([
+        'status' => ReservationStatus::Ready,
+    ]);
+    $transaction = BorrowingTransaction::factory()->for($borrower)->for($book)->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.reservations.pickup', $reservation))
+        ->assertRedirect();
+
+    expect(BorrowingTransaction::count())->toBe(1)
+        ->and($transaction->refresh()->status)->toBe(BorrowingStatus::Approved)
+        ->and($transaction->book_copy_id)->toBe($copy->id)
+        ->and($reservation->refresh()->status)->toBe(ReservationStatus::Fulfilled);
+});
+
+test('a reservation cannot be picked up when no copy is available', function () {
+    $admin = User::factory()->admin()->create();
+    $borrower = User::factory()->create();
+    $book = Book::factory()->create();
+    BookCopy::factory()->for($book)->borrowed()->create();
+    $reservation = Reservation::factory()->for($borrower)->for($book)->create([
+        'status' => ReservationStatus::Ready,
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.reservations.pickup', $reservation))
+        ->assertRedirect()
+        ->assertSessionHasErrors('book');
+
+    expect($reservation->refresh()->status)->toBe(ReservationStatus::Ready)
+        ->and(BorrowingTransaction::count())->toBe(0);
+});
+
+test('a borrower cannot pick up a reservation as library staff', function () {
+    $borrower = User::factory()->create();
+    $reservation = Reservation::factory()->for($borrower)->create([
+        'status' => ReservationStatus::Ready,
+    ]);
+
+    $this->actingAs($borrower)
+        ->post(route('admin.reservations.pickup', $reservation))
+        ->assertForbidden();
+
+    expect($reservation->refresh()->status)->toBe(ReservationStatus::Ready);
+});
+
 test('a borrower cannot cancel another borrower\'s reservation', function () {
     $owner = User::factory()->create();
     $other = User::factory()->create();

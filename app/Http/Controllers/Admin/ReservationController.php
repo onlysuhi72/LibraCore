@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
+use App\Services\BorrowingService;
 use App\Services\ReservationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,10 @@ use Inertia\Response;
 
 class ReservationController extends Controller
 {
-    public function __construct(private readonly ReservationService $reservations) {}
+    public function __construct(
+        private readonly BorrowingService $borrowings,
+        private readonly ReservationService $reservations,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -70,6 +74,16 @@ class ReservationController extends Controller
         return back()->with('toast', [
             'type' => 'success',
             'message' => 'Reservation marked as ready for pickup.',
+        ]);
+    }
+
+    public function pickup(Request $request, Reservation $reservation): RedirectResponse
+    {
+        $this->borrowings->pickupReservation($reservation, $request->user());
+
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => 'Reservation picked up and borrowing started.',
         ]);
     }
 

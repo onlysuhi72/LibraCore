@@ -66,6 +66,7 @@ Route::middleware(['auth', 'active', 'admin'])
 
         Route::get('reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
         Route::post('reservations/{reservation}/approve', [AdminReservationController::class, 'approve'])->name('reservations.approve');
+        Route::post('reservations/{reservation}/pickup', [AdminReservationController::class, 'pickup'])->name('reservations.pickup');
         Route::post('reservations/{reservation}/reject', [AdminReservationController::class, 'reject'])->name('reservations.reject');
 
         Route::get('fines', [AdminFineController::class, 'index'])->name('fines.index');

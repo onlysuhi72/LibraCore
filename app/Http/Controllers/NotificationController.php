@@ -28,4 +28,11 @@ class NotificationController extends Controller
             'message' => 'All notifications marked as read.',
         ]);
     }
+
+    public function read(Request $request, string $notification): RedirectResponse
+    {
+        $request->user()->notifications()->findOrFail($notification)->markAsRead();
+
+        return back();
+    }
 }

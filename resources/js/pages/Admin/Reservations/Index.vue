@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Clock } from '@lucide/vue';
+import { CheckCheck, Clock } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -20,6 +20,7 @@ import { show as showBorrower } from '@/routes/admin/borrowers';
 import {
     approve as approveReservation,
     index as reservationsIndex,
+    pickup as pickupReservation,
     reject as rejectReservation,
 } from '@/routes/admin/reservations';
 import type { Paginator, Reservation } from '@/types';
@@ -197,6 +198,24 @@ function post(url: string): void {
                                                 "
                                             >
                                                 Mark ready
+                                            </Button>
+                                            <Button
+                                                v-if="
+                                                    reservation.status ===
+                                                    'ready'
+                                                "
+                                                size="sm"
+                                                :disabled="processing"
+                                                @click="
+                                                    post(
+                                                        pickupReservation.url(
+                                                            reservation.id,
+                                                        ),
+                                                    )
+                                                "
+                                            >
+                                                <CheckCheck class="size-4" />
+                                                Picked up
                                             </Button>
                                             <Button
                                                 size="sm"
