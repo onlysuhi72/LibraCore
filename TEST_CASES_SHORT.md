@@ -24,7 +24,8 @@ Borrower: juan@libracore.test - overdue loan with unpaid fine
 Borrower: ana@libracore.test - returned loan with paid fine; queued reservation
 Borrower: carlos@libracore.test - pending borrowing request
 Borrower: liza@libracore.test - pending request; first in reservation queue
-Borrower: rosa@libracore.test - active loan with pending renewal
+Borrower: rosa@libracore.test - two active loans: Project Hail Mary due tomorrow;
+Deep Work has a pending renewal
 Borrower: marco@libracore.test - overdue loan with unpaid fine
 Borrower: grace@libracore.test - reservation ready for pickup
 Borrower: ben@libracore.test - queued reservation and rejected request
@@ -151,8 +152,8 @@ the fine.
 Result: [] Pass [ ] Fail
 
 TC-BORROW-13/14 - Request and approve a renewal
-Do: As rosa, request a renewal on her Project Hail Mary loan (not the Deep
-Work loan that already has a pending renewal). As admin, Borrowing >
+Do: As rosa, request a renewal on her Project Hail Mary loan (Deep Work
+already has a pending renewal). As admin, Borrowing >
 Renewals > Approve.
 Expect: "Renewal request submitted for approval." then "Renewal approved.";
 due date moves 14 days forward; renewal count increases; borrower is
@@ -174,7 +175,7 @@ TC-RES-07 - Admin marks a reservation ready
 Do: As admin, Reservations > Active > Mark ready on liza's queued
 reservation.
 Expect: "Reservation marked as ready for pickup."; status Ready; expires in
-6 days; liza is notified.
+3 days; liza is notified.
 Result: [] Pass [ ] Fail
 
 TC-RES-08 - Reservation pickup starts a loan
