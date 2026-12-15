@@ -72,14 +72,16 @@ class EmailVerificationController extends Controller
 
     private function pendingUser(Request $request): User|RedirectResponse
     {
-        $user = User::query()->find($request->session()->get('pending_email_verification_user_id'));
+        $pendingUserId = $request->session()->get('pending_email_verification_user_id');
+
+        if (! is_int($pendingUserId)) {
+            return $this->redirectToRegistration($request);
+        }
+
+        $user = User::query()->find($pendingUserId);
 
         if (! $user) {
-            $request->session()->forget('pending_email_verification_user_id');
-
-            return redirect()
-                ->route('register')
-                ->withErrors(['email' => 'Your verification session has expired. Please create your account again.']);
+            return $this->redirectToRegistration($request);
         }
 
         if ($user->email_verified_at !== null) {
@@ -91,5 +93,14 @@ class EmailVerificationController extends Controller
         }
 
         return $user;
+    }
+
+    private function redirectToRegistration(Request $request): RedirectResponse
+    {
+        $request->session()->forget('pending_email_verification_user_id');
+
+        return redirect()
+            ->route('register')
+            ->withErrors(['email' => 'Your verification session has expired. Please create your account again.']);
     }
 }
