@@ -197,22 +197,22 @@ function confirmWaive(): void {
                     :icon="Wallet"
                 />
                 <div v-else class="overflow-x-auto">
-                    <table class="w-full min-w-[720px] text-sm">
+                    <table
+                        class="w-full min-w-[1100px] table-fixed text-sm [&_td]:px-4 [&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th]:px-4 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0"
+                    >
                         <thead
                             class="text-left text-xs text-muted-foreground uppercase"
                         >
                             <tr>
                                 <th class="pb-2 font-medium">Borrower</th>
                                 <th class="pb-2 font-medium">Book</th>
-                                <th class="pb-2 text-center font-medium">
-                                    Days late
-                                </th>
-                                <th class="pb-2 text-right font-medium">
-                                    Amount
-                                </th>
+                                <th class="pb-2 font-medium">Days late</th>
+                                <th class="pb-2 font-medium">Amount</th>
                                 <th class="pb-2 font-medium">Assessed</th>
                                 <th class="pb-2 font-medium">Status</th>
-                                <th class="pb-2 text-right font-medium">
+                                <th
+                                    class="w-[240px] pb-2 text-right font-medium"
+                                >
                                     Actions
                                 </th>
                             </tr>
@@ -238,10 +238,10 @@ function confirmWaive(): void {
                                         }}
                                     </p>
                                 </td>
-                                <td class="py-3 text-center">
+                                <td class="py-3">
                                     {{ fine.days_late }}
                                 </td>
-                                <td class="py-3 text-right font-medium">
+                                <td class="py-3 font-medium">
                                     {{ formatCurrency(fine.amount) }}
                                 </td>
                                 <td class="py-3 text-xs text-muted-foreground">

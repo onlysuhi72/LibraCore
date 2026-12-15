@@ -79,7 +79,11 @@ const adminNavGroups = computed<NavGroup[]>(() => [
         label: 'System',
         items: [
             { title: 'Reports', href: adminReports(), icon: BarChart3 },
-            { title: 'Settings', href: adminSettings(), icon: Settings },
+            {
+                title: 'Library Settings',
+                href: adminSettings(),
+                icon: Settings,
+            },
         ],
     },
 ]);
