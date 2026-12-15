@@ -22,9 +22,9 @@ after=$(git diff | git hash-object --stdin)
 
 if [ "$before" != "$after" ]; then
     echo ""
-    echo "Formatting fixes were applied by the pre-commit hook."
-    echo "Review the changes, stage them with 'git add', and commit again."
-    exit 1
+    echo "Formatting fixes were applied by the pre-commit hook. Staging them now:"
+    git add -u
+    git diff --cached --name-only | sed 's/^/  - /'
 fi
 
 echo "Pre-commit checks passed."

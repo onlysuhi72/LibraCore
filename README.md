@@ -133,7 +133,7 @@ The repository ships a Git hook in `.githooks/pre-commit` that runs `npx vp chec
 git config core.hooksPath .githooks
 ```
 
-If the hook applies formatting changes, the commit is stopped so you can review and stage the fixes, then commit again.
+If the hook applies formatting changes, it stages them automatically and the commit continues. Real lint errors still stop the commit.
 
 ## Notes
 
