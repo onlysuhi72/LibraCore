@@ -37,39 +37,39 @@ TC-AUTH-02 - Register a new borrower
 Do: Open /register, fill in a new email, and submit.
 Expect: Sent to login with "Your account has been created successfully. Please
 sign in to continue." You are not signed in.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-AUTH-04 - Admin login
 Do: Log in as admin@libracore.test.
 Expect: Admin dashboard and admin sidebar; welcome toast greets you by name.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-AUTH-05 - Borrower login
 Do: Log in as maria@libracore.test.
 Expect: Borrower dashboard and borrower sidebar; welcome toast greets you by name.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-AUTH-08 - Logout
 Do: Click Logout.
 Expect: Sent to the landing page; protected pages redirect to login.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-AUTH-09 - Sign in starts a fresh session
 Do: While signed in, open / and click Sign in.
 Expect: Old session is cleared; the login form appears.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-AUTH-10 - Deactivated account is blocked
 Before: As admin, open Borrowers and deactivate ben@libracore.test.
 Do: Sign out, then try to log in as ben@libracore.test.
 Expect: Bounced back to login with "Your account has been deactivated. Please
 contact the library." Reactivate ben afterwards.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-RBAC-02/03 - Borrowers cannot reach admin pages
 Do: As maria, open /admin, /admin/books, /admin/reports, and /admin/settings.
 Expect: Each page returns 403 Forbidden.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 2. DASHBOARDS
 
@@ -79,35 +79,35 @@ TC-ADASH-01/04 - Admin dashboard
 Do: As admin, open /admin.
 Expect: The 8 stat cards are correct; up to 5 pending requests and 5 overdue
 loans are listed; the 6-month chart and 8 recent activities appear.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 3. BOOKS, COPIES, CATEGORIES
 
 ---
 
 TC-BOOK-01/03 - Add a book with a cover
-Do: Admin > Books > create; fill title, unique ISBN, author; upload a JPG/PNG
+Do: Admin > Books > Add book; fill title, unique ISBN, author; upload a JPG/PNG
 cover; save.
 Expect: Toast shows "<book title> was added to the catalog."; the cover loads
 here and in the borrower catalog.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-COPY-01 - Add a physical copy
 Do: Open the book; add a copy with a unique code, shelf, and Available status.
 Expect: "Copy CP-XXXX added."; the copy appears in the list.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BOOK-06 - Delete is blocked by active loans
 Do: Open a book that has an active loan (for example, The Midnight Library
 while maria's loan is still open); try to delete it; confirm.
 Expect: "This book still has pending or active loans and cannot be deleted.";
 the book remains.
-Result: [ ] Pass [ ] Fail
+Result: [ ] Pass [] Fail
 
 TC-CAT-02 - Create a category
 Do: Admin > Categories; add "Science Fiction".
 Expect: "Category "Science Fiction" added."; it appears in the list.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 4. BORROWING
 
@@ -117,38 +117,38 @@ TC-BORROW-01 - Request an available book
 Do: As ana, open any book that shows Available and click Borrow.
 Expect: "Your request for "Title" has been submitted."; it shows as Pending
 in My Borrowings.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-04 - Unpaid fines block borrowing
 Do: As juan (unpaid fine), request a book.
 Expect: "Please settle your outstanding fines before borrowing."; no request
 is created.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-06 - Approve a request
 Do: As admin, Borrowing > Pending > Approve carlos's request.
 Expect: "Borrowing request approved."; status Borrowed; a copy is assigned;
 due date is 14 days out; borrower is notified.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-08 - Reject a request
 Do: As admin, Borrowing > Pending > Reject liza's request with a reason.
 Expect: "Borrowing request rejected."; status Rejected; the reason appears in
 History; borrower is notified.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-09 - Return on time
 Do: As admin, Borrowing > Borrowed > Return maria's loan.
 Expect: "Book return processed."; status Returned; copy becomes Available;
 no fine is created.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-10 - Return an overdue loan
 Do: As admin, return juan's overdue loan (Sapiens).
 Expect: "Book return processed."; status Returned; his existing unpaid fine
 (PHP 75.00) is still attached and the borrower notification mentions
 the fine.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-BORROW-13/14 - Request and approve a renewal
 Do: As rosa, request a renewal on her Project Hail Mary loan (not the Deep
@@ -157,7 +157,7 @@ Renewals > Approve.
 Expect: "Renewal request submitted for approval." then "Renewal approved.";
 due date moves 14 days forward; renewal count increases; borrower is
 notified.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 5. RESERVATIONS
 
@@ -168,20 +168,20 @@ Do: As carlos (after his request is approved), open The Silent Patient (no
 available copies); click Reserve.
 Expect: "You joined the reservation queue for "The Silent Patient"."; it
 shows as In queue with a queue position.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-RES-07 - Admin marks a reservation ready
 Do: As admin, Reservations > Active > Mark ready on liza's queued
 reservation.
 Expect: "Reservation marked as ready for pickup."; status Ready; expires in
-3 days; liza is notified.
-Result: [ ] Pass [ ] Fail
+6 days; liza is notified.
+Result: [] Pass [ ] Fail
 
 TC-RES-08 - Reservation pickup starts a loan
 Do: As admin, Reservations > Active > Picked up on grace's ready reservation.
 Expect: "Reservation picked up and borrowing started."; reservation becomes
 Fulfilled; a loan is created due in 14 days; the copy becomes Borrowed.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 6. FINES
 
@@ -190,12 +190,12 @@ Result: [ ] Pass [ ] Fail
 TC-FINE-04 - Record a payment
 Do: As admin, Fines > Unpaid > Pay on juan's fine; confirm.
 Expect: "Payment of PHP 75.00 recorded."; status Paid; paid date set.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-FINE-05 - Waive a fine
 Do: As admin, Fines > Unpaid > Waive marco's fine; confirm.
 Expect: "Fine waived."; status Waived.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 7. REPORTS
 
@@ -208,13 +208,13 @@ borrowing report); click Export CSV in the header and the CSV button on
 each card.
 Expect: Totals are correct; every table loads; each CSV button downloads a
 libracore-<type>-YYYY-MM-DD.csv file.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-REP-08 - Print / PDF
 Do: Click Print / PDF, then choose Save as PDF.
 Expect: The browser print dialog opens; the report tables are readable; the
 PDF saves.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 8. LIBRARY SETTINGS
 
@@ -224,7 +224,7 @@ TC-SET-02/04 - Settings apply to new loans
 Do: As admin, Library Settings; set the loan period to 7 days; save; approve
 ben's pending request (reactivate ben first if needed).
 Expect: "Library settings saved."; the new loan is due in 7 days.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 9. BORROWER CATALOG
 
@@ -233,19 +233,19 @@ Result: [ ] Pass [ ] Fail
 TC-CATALOG-01 - Browse the catalog
 Do: As a borrower, open Browse Books.
 Expect: Covers, titles, authors, and availability load; 12 books per page.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-CATALOG-06 - Grid and list view
 Do: Switch between grid and list; reload the page.
 Expect: Grid shows cards; list shows a table with cover, ISBN, category,
 copies, and available; your choice is remembered.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-CATALOG-08 - Actions match availability
 Do: Open an available book and an unavailable book.
 Expect: Available shows Borrow; unavailable shows Reserve; an existing
 request or reservation shows its status instead of a button.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 10. MY BORROWINGS AND NOTIFICATIONS
 
@@ -255,7 +255,7 @@ TC-LOAN-01 - Borrower loan tabs
 Do: As rosa, open My Borrowings.
 Expect: Borrowed, Requests, and History tabs show the correct records and
 counts.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 TC-NOTIF-01/03 - Notifications
 Do: After an approval, return, or ready action, sign in as that borrower
@@ -263,7 +263,7 @@ Do: After an approval, return, or ready action, sign in as that borrower
 click Mark all as read.
 Expect: Badge shows the unread count; the list is newest first; after marking
 all read, the toast appears and the badge is cleared.
-Result: [ ] Pass [ ] Fail
+Result: [] Pass [ ] Fail
 
 SIGN-OFF
 --------
