@@ -12,7 +12,10 @@ const props = defineProps<{
 const largeLogoPages = [
     'Log in to your account',
     'Create an account',
+    'Verify your email',
     'Confirm password',
+    'Authentication code',
+    'Recovery code',
 ];
 
 const hasLargeLogo = computed<boolean>(() =>
