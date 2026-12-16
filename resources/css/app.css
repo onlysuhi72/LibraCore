@@ -216,6 +216,7 @@ html.dark {
 }
 
 html {
+    font-size: 110%;
     scroll-behavior: smooth;
 }
 

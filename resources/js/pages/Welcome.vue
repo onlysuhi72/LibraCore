@@ -176,13 +176,19 @@ function scrollToTop(): void {
                 <nav
                     class="hidden items-center gap-6 text-sm text-[#6b675f] md:flex"
                 >
-                    <a href="#features" class="transition hover:text-[#272727]"
+                    <a
+                        href="#features"
+                        class="transition-colors hover:text-[#272727] dark:hover:text-[#f2eee6]"
                         >Features</a
                     >
-                    <a href="#how" class="transition hover:text-[#272727]"
+                    <a
+                        href="#how"
+                        class="transition-colors hover:text-[#272727] dark:hover:text-[#f2eee6]"
                         >How it works</a
                     >
-                    <a href="#roles" class="transition hover:text-[#272727]"
+                    <a
+                        href="#roles"
+                        class="transition-colors hover:text-[#272727] dark:hover:text-[#f2eee6]"
                         >Who it's for</a
                     >
                 </nav>
