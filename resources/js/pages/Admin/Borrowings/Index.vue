@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { ClipboardList, Search } from '@lucide/vue';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import ConfirmDialog from '@/components/library/ConfirmDialog.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import Field from '@/components/library/Field.vue';
@@ -63,13 +63,17 @@ const rejectReason = ref('');
 const returnTarget = ref<Borrowing | null>(null);
 const processing = ref(false);
 
-const tabs = [
+usePoll(5_000, {
+    only: ['transactions', 'counts', 'notificationsUnread'],
+});
+
+const tabs = computed(() => [
     { key: 'pending', label: 'Pending', count: props.counts.pending },
     { key: 'active', label: 'Borrowed', count: props.counts.active },
     { key: 'overdue', label: 'Overdue', count: props.counts.overdue },
     { key: 'renewals', label: 'Renewals', count: props.counts.renewals },
     { key: 'history', label: 'History', count: props.counts.history },
-];
+]);
 
 function searchBorrowings(): void {
     router.get(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePoll } from '@inertiajs/vue3';
 import {
     AlertTriangle,
     BookCopy,
@@ -32,6 +32,16 @@ defineOptions({
     layout: {
         breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
     },
+});
+
+usePoll(5_000, {
+    only: [
+        'stats',
+        'pendingRequests',
+        'overdueLoans',
+        'recentActivities',
+        'notificationsUnread',
+    ],
 });
 
 defineProps<{
