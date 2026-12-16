@@ -67,6 +67,14 @@ Expect: Bounced back to login with "Your account has been deactivated. Please
 contact the library." Reactivate ben afterwards.
 Result: [] Pass [ ] Fail
 
+TC-AUTH-15/16 - Forgot and reset password
+Do: Request a reset link for a registered email; open it and set a new password.
+Expect: The forgot-password page shows a success card like email verification;
+the reset email matches the OTP email design; reset page has the same large
+LibraCore logo as login/signup; forgot/reset pages show the Magellan logo for
+the current theme; the new password works.
+Result: [] Pass [ ] Fail
+
 TC-RBAC-02/03 - Borrowers cannot reach admin pages
 Do: As maria, open /admin, /admin/books, /admin/reports, and /admin/settings.
 Expect: Each page returns 403 Forbidden.
@@ -264,6 +272,26 @@ Do: After an approval, return, or ready action, sign in as that borrower
 click Mark all as read.
 Expect: Badge shows the unread count; the list is newest first; after marking
 all read, the toast appears and the badge is cleared.
+Result: [] Pass [ ] Fail
+
+11. THEME AND LANDING PAGE
+
+---
+
+TC-UI-08 - Light/dark mode and logos
+Do: Use the theme toggle on the landing page, login/signup, and the app; switch
+modes and reload.
+Expect: Light mode is the default; dark mode uses warm charcoal; the selection
+persists; Magellan logos switch between regular and white versions on landing
+and auth pages.
+Result: [] Pass [ ] Fail
+
+TC-LAND-01 - Landing page appearance
+Do: Check the landing page in both modes, including the hero, role cards, final
+callout, footer, and navbar hover.
+Expect: Hero has no dotted background; librarian and borrower cards match; the
+final callout matches their card style; dark-mode navbar hover only lightens
+the text; the page looks close to the former 110% browser zoom at 100%.
 Result: [] Pass [ ] Fail
 
 SIGN-OFF
