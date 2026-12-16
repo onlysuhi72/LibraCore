@@ -50,7 +50,9 @@ class BookController extends Controller
             ))
             ->when(
                 $sort === 'year',
-                fn (Builder $query) => $query->orderByDesc('publication_year'),
+                fn (Builder $query) => $query
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id'),
                 fn (Builder $query) => $query->orderBy('title'),
             )
             ->paginate(12)
