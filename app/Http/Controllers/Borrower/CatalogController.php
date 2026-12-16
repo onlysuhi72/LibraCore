@@ -8,6 +8,7 @@ use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
+use App\Services\BookRecommendationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,8 +16,9 @@ use Inertia\Response;
 
 class CatalogController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, BookRecommendationService $recommendationService): Response
     {
+        $recommendations = $recommendationService->forBorrower($request->user());
         $search = trim((string) $request->input('search'));
         $category = $request->input('category');
         $availability = $request->input('availability');
@@ -62,6 +64,8 @@ class CatalogController extends Controller
                 'availability' => $availability,
                 'sort' => $sort,
             ],
+            'recommendations' => $recommendations['books'],
+            'recommendationsArePopular' => ! $recommendations['is_personalized'],
         ]);
     }
 

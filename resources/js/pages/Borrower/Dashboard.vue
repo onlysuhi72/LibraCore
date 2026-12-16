@@ -10,6 +10,7 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
+import BookRecommendations from '@/components/library/BookRecommendations.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import StatCard from '@/components/library/StatCard.vue';
@@ -28,7 +29,14 @@ import { index as borrowingsIndex } from '@/routes/borrowings';
 import { index as catalogIndex } from '@/routes/catalog';
 import { index as finesIndex } from '@/routes/fines';
 import { index as reservationsIndex } from '@/routes/reservations';
-import type { Activity, Borrowing, Fine, Reservation, User } from '@/types';
+import type {
+    Activity,
+    Book,
+    Borrowing,
+    Fine,
+    Reservation,
+    User,
+} from '@/types';
 
 defineOptions({
     layout: {
@@ -51,6 +59,8 @@ defineProps<{
     fines: Fine[];
     reservations: Reservation[];
     recentActivities: Activity[];
+    recommendations: Book[];
+    recommendationsArePopular: boolean;
 }>();
 
 const page = usePage();
@@ -102,6 +112,11 @@ const user = computed(() => page.props.auth.user as User);
                 tone="sage"
             />
         </div>
+
+        <BookRecommendations
+            :books="recommendations"
+            :popular="recommendationsArePopular"
+        />
 
         <div class="grid gap-4 xl:grid-cols-3">
             <Card class="xl:col-span-2">

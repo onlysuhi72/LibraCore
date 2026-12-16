@@ -9,6 +9,7 @@ import {
 } from '@lucide/vue';
 import { reactive, ref, watch } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
+import BookRecommendations from '@/components/library/BookRecommendations.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import Pagination from '@/components/library/Pagination.vue';
@@ -35,6 +36,8 @@ defineOptions({
 
 const props = defineProps<{
     books: Paginator<Book>;
+    recommendations: Book[];
+    recommendationsArePopular: boolean;
     categories: Category[];
     filters: {
         search: string;
@@ -131,6 +134,11 @@ function resetFilters(): void {
         <PageHeader
             title="Browse the catalog"
             description="Search the collection, check availability, and request a book."
+        />
+
+        <BookRecommendations
+            :books="recommendations"
+            :popular="recommendationsArePopular"
         />
 
         <Card>
