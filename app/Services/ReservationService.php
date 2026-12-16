@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationService
 {
-    public function __construct(private readonly ActivityLogger $activity) {}
+    public function __construct(
+        private readonly ActivityLogger $activity,
+        private readonly AdminNotificationService $adminNotifications,
+    ) {}
 
     public function create(User $borrower, Book $book): Reservation
     {
@@ -44,6 +47,18 @@ class ReservationService
             'reservation.created',
             "{$borrower->name} joined the reservation queue for \"{$book->title}\".",
             $reservation,
+        );
+
+        $this->adminNotifications->notifyAdmins(
+            type: 'reservation.created',
+            title: 'New reservation request',
+            message: "{$borrower->name} joined the queue for \"{$book->title}\".",
+            url: route('admin.reservations.index', ['status' => 'active']),
+            meta: [
+                'reservation_id' => $reservation->id,
+                'book_id' => $book->id,
+                'borrower_id' => $borrower->id,
+            ],
         );
 
         return $reservation;

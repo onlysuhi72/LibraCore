@@ -20,6 +20,7 @@ class BorrowingService
         private readonly ActivityLogger $activity,
         private readonly FineService $fines,
         private readonly ReservationService $reservations,
+        private readonly AdminNotificationService $adminNotifications,
     ) {}
 
     public function request(User $borrower, Book $book): BorrowingTransaction
@@ -75,6 +76,18 @@ class BorrowingService
             'borrowing.requested',
             "{$borrower->name} requested \"{$book->title}\".",
             $transaction,
+        );
+
+        $this->adminNotifications->notifyAdmins(
+            type: 'borrowing.requested',
+            title: 'New borrowing request',
+            message: "{$borrower->name} requested \"{$book->title}\".",
+            url: route('admin.borrowings.index', ['tab' => 'pending']),
+            meta: [
+                'borrowing_id' => $transaction->id,
+                'book_id' => $book->id,
+                'borrower_id' => $borrower->id,
+            ],
         );
 
         return $transaction;
@@ -291,6 +304,18 @@ class BorrowingService
             'borrowing.renewal_requested',
             "{$user->name} requested a renewal for \"{$transaction->book->title}\".",
             $transaction,
+        );
+
+        $this->adminNotifications->notifyAdmins(
+            type: 'borrowing.renewal_requested',
+            title: 'New renewal request',
+            message: "{$user->name} requested a renewal for \"{$transaction->book->title}\".",
+            url: route('admin.borrowings.index', ['tab' => 'renewals']),
+            meta: [
+                'borrowing_id' => $transaction->id,
+                'book_id' => $transaction->book_id,
+                'borrower_id' => $user->id,
+            ],
         );
 
         return $transaction->refresh();
