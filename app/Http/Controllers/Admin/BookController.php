@@ -102,11 +102,14 @@ class BookController extends Controller
             'copies',
             'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
             'copies as borrowed_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Borrowed),
+            'reviews',
         ]);
+        $book->loadAvg('reviews', 'rating');
 
         return Inertia::render('Admin/Books/Show', [
             'book' => $book,
             'copies' => $book->copies()->orderBy('copy_code')->get(),
+            'reviews' => $book->reviews()->with('user:id,name')->latest()->get(),
             'transactions' => $book->transactions()
                 ->with(['user:id,name', 'copy:id,copy_code'])
                 ->latest('requested_at')

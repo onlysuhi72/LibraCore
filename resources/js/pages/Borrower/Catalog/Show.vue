@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BookOpen,
     CheckCircle2,
     Clock,
     LibraryBig,
+    Star,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
@@ -19,6 +20,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { store as storeReview } from '@/routes/catalog/reviews';
 import { formatDate } from '@/lib/format';
 import { index as borrowingsIndex } from '@/routes/borrowings';
 import {
@@ -27,7 +29,7 @@ import {
     reserve as reserveBook,
 } from '@/routes/catalog';
 import { index as reservationsIndex } from '@/routes/reservations';
-import type { Book, Borrowing } from '@/types';
+import type { Book, BookReview, Borrowing } from '@/types';
 
 defineOptions({
     layout: {
@@ -49,10 +51,15 @@ const props = defineProps<{
         expires_at: string | null;
     } | null;
     queueLength: number;
+    canReview: boolean;
+    hasReviewed: boolean;
+    reviews: BookReview[];
 }>();
 
 const page = usePage();
 const processing = ref(false);
+const reviewForm = useForm({ rating: 0, body: '' });
+const reviewStars = [1, 2, 3, 4, 5];
 const error = computed(
     () => (page.props.errors as Record<string, string>).book,
 );
@@ -74,6 +81,13 @@ function submit(url: string): void {
             onFinish: () => (processing.value = false),
         },
     );
+}
+
+function submitReview(): void {
+    reviewForm.post(storeReview.url(props.book.id), {
+        preserveScroll: true,
+        onSuccess: () => reviewForm.reset(),
+    });
 }
 </script>
 
@@ -325,5 +339,168 @@ function submit(url: string): void {
                 </Card>
             </div>
         </div>
+
+        <Card>
+            <CardHeader class="border-b">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <CardTitle>Ratings &amp; reviews</CardTitle>
+                        <CardDescription>
+                            {{ book.reviews_count ?? 0 }} borrower review(s)
+                        </CardDescription>
+                    </div>
+                    <div
+                        v-if="(book.reviews_count ?? 0) > 0"
+                        class="flex items-center gap-1.5 text-sm font-semibold"
+                    >
+                        <Star class="size-4 fill-[#D4AA7D] text-[#8a6234]" />
+                        {{ Number(book.reviews_avg_rating ?? 0).toFixed(1) }}
+                        / 5
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent class="space-y-6 pt-5">
+                <form
+                    v-if="canReview"
+                    class="rounded-xl border bg-muted/20 p-4 sm:p-5"
+                    @submit.prevent="submitReview"
+                >
+                    <h3 class="font-semibold">Share your experience</h3>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        Your book has been returned. Leave a rating and review
+                        for other borrowers.
+                    </p>
+
+                    <div class="mt-4 grid gap-2">
+                        <label class="text-sm font-medium" for="review-rating">
+                            Your rating
+                        </label>
+                        <div
+                            id="review-rating"
+                            class="flex items-center gap-1"
+                            role="group"
+                            aria-label="Choose a rating from one to five stars"
+                        >
+                            <button
+                                v-for="star in reviewStars"
+                                :key="star"
+                                type="button"
+                                :aria-label="`${star} out of 5 stars`"
+                                :aria-pressed="reviewForm.rating === star"
+                                class="rounded p-1 transition-colors hover:bg-[#D4AA7D]/15 focus-visible:ring-2 focus-visible:ring-ring"
+                                @click="reviewForm.rating = star"
+                            >
+                                <Star
+                                    class="size-7"
+                                    :class="
+                                        reviewForm.rating >= star
+                                            ? 'fill-[#D4AA7D] text-[#8a6234]'
+                                            : 'text-muted-foreground'
+                                    "
+                                />
+                            </button>
+                        </div>
+                        <p
+                            v-if="reviewForm.errors.rating"
+                            class="text-xs text-destructive"
+                        >
+                            {{ reviewForm.errors.rating }}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 grid gap-2">
+                        <label class="text-sm font-medium" for="review-body">
+                            Your review
+                        </label>
+                        <textarea
+                            id="review-body"
+                            v-model="reviewForm.body"
+                            rows="4"
+                            maxlength="2000"
+                            required
+                            placeholder="What did you think of this book?"
+                            class="w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                        />
+                        <p
+                            v-if="reviewForm.errors.body"
+                            class="text-xs text-destructive"
+                        >
+                            {{ reviewForm.errors.body }}
+                        </p>
+                    </div>
+
+                    <Button
+                        type="submit"
+                        class="mt-4"
+                        :disabled="
+                            reviewForm.processing || reviewForm.rating === 0
+                        "
+                    >
+                        {{
+                            reviewForm.processing
+                                ? 'Submitting…'
+                                : 'Submit review'
+                        }}
+                    </Button>
+                </form>
+
+                <p
+                    v-else-if="hasReviewed"
+                    class="rounded-lg bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+                >
+                    Thank you. You have already reviewed this book.
+                </p>
+
+                <p
+                    v-else
+                    class="rounded-lg bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+                >
+                    You can rate and review this book after your borrowing has
+                    been returned.
+                </p>
+
+                <div v-if="reviews.length > 0" class="divide-y">
+                    <article
+                        v-for="review in reviews"
+                        :key="review.id"
+                        class="space-y-2 py-4 first:pt-0 last:pb-0"
+                    >
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <div>
+                                <p class="text-sm font-semibold">
+                                    {{ review.user.name }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ formatDate(review.created_at) }}
+                                </p>
+                            </div>
+                            <div
+                                class="flex items-center gap-0.5"
+                                :aria-label="`${review.rating} out of 5 stars`"
+                            >
+                                <Star
+                                    v-for="star in reviewStars"
+                                    :key="star"
+                                    class="size-4"
+                                    :class="
+                                        review.rating >= star
+                                            ? 'fill-[#D4AA7D] text-[#8a6234]'
+                                            : 'text-muted-foreground/40'
+                                    "
+                                    aria-hidden="true"
+                                />
+                            </div>
+                        </div>
+                        <p class="text-sm leading-relaxed">{{ review.body }}</p>
+                    </article>
+                </div>
+                <p v-else class="text-sm text-muted-foreground">
+                    No reviews yet. Be the first to share your thoughts after
+                    returning this book.
+                </p>
+            </CardContent>
+        </Card>
     </div>
 </template>

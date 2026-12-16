@@ -125,6 +125,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedDemoCirculation($admin, $borrowers);
         $this->seedAdditionalScenarios($borrowers);
+        $this->call(BookReviewSeeder::class);
 
         Activity::create([
             'user_id' => $admin->id,

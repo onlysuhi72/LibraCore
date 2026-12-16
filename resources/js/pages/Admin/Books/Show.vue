@@ -5,6 +5,7 @@ import {
     BookCopy as BookCopyIcon,
     Pencil,
     Plus,
+    Star,
     Trash2,
 } from '@lucide/vue';
 import { ref } from 'vue';
@@ -52,7 +53,7 @@ import {
     store as storeCopy,
     update as updateCopy,
 } from '@/routes/admin/copies';
-import type { Book, BookCopy, Borrowing } from '@/types';
+import type { Book, BookCopy, BookReview, Borrowing } from '@/types';
 
 defineOptions({
     layout: {
@@ -67,6 +68,7 @@ defineOptions({
 const props = defineProps<{
     book: Book;
     copies: BookCopy[];
+    reviews: BookReview[];
     transactions: Borrowing[];
     activeLoans: number;
     hasOpenLoans: boolean;
@@ -256,6 +258,88 @@ function closeBookDeleteDialog(isOpen: boolean): void {
                         >
                             {{ book.description || 'No description provided.' }}
                         </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3"
+                        >
+                            <div>
+                                <CardTitle>Borrower reviews</CardTitle>
+                                <CardDescription>
+                                    {{ book.reviews_count ?? 0 }} review(s)
+                                </CardDescription>
+                            </div>
+                            <div
+                                v-if="(book.reviews_count ?? 0) > 0"
+                                class="flex items-center gap-1.5 text-sm font-semibold"
+                            >
+                                <Star
+                                    class="size-4 fill-[#D4AA7D] text-[#8a6234]"
+                                    aria-hidden="true"
+                                />
+                                {{
+                                    Number(
+                                        book.reviews_avg_rating ?? 0,
+                                    ).toFixed(1)
+                                }}
+                                / 5
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <EmptyState
+                            v-if="reviews.length === 0"
+                            title="No reviews yet"
+                            description="Borrower ratings and reviews will appear here."
+                        />
+                        <div v-else class="divide-y">
+                            <article
+                                v-for="review in reviews"
+                                :key="review.id"
+                                class="space-y-2 py-4 first:pt-0 last:pb-0"
+                            >
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-2"
+                                >
+                                    <div>
+                                        <p class="text-sm font-semibold">
+                                            {{ review.user.name }}
+                                        </p>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            {{
+                                                formatDateTime(
+                                                    review.created_at,
+                                                )
+                                            }}
+                                        </p>
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-0.5"
+                                        :aria-label="`${review.rating} out of 5 stars`"
+                                    >
+                                        <Star
+                                            v-for="star in 5"
+                                            :key="star"
+                                            class="size-4"
+                                            :class="
+                                                review.rating >= star
+                                                    ? 'fill-[#D4AA7D] text-[#8a6234]'
+                                                    : 'text-muted-foreground/40'
+                                            "
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                </div>
+                                <p class="text-sm leading-relaxed">
+                                    {{ review.body }}
+                                </p>
+                            </article>
+                        </div>
                     </CardContent>
                 </Card>
 

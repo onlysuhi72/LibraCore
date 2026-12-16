@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\FineController as AdminFineController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Borrower\BookReviewController;
 use App\Http\Controllers\Borrower\BorrowingController;
 use App\Http\Controllers\Borrower\CatalogController;
 use App\Http\Controllers\Borrower\FineController;
@@ -24,6 +25,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
     Route::get('catalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
     Route::post('catalog/{book}/borrow', [BorrowingController::class, 'store'])->name('catalog.borrow');
+    Route::post('catalog/{book}/reviews', [BookReviewController::class, 'store'])->name('catalog.reviews.store');
     Route::post('catalog/{book}/reserve', [ReservationController::class, 'store'])->name('catalog.reserve');
 
     Route::get('my-borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');

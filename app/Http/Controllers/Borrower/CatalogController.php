@@ -71,7 +71,9 @@ class CatalogController extends Controller
         $book->loadCount([
             'copies',
             'copies as available_copies_count' => fn (Builder $query) => $query->where('status', BookCopyStatus::Available),
+            'reviews',
         ]);
+        $book->loadAvg('reviews', 'rating');
 
         $user = $request->user();
 
@@ -84,6 +86,15 @@ class CatalogController extends Controller
             ->where('book_id', $book->id)
             ->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Ready])
             ->first();
+        $hasReturnedLoan = $user->borrowings()
+            ->where('book_id', $book->id)
+            ->where('status', BorrowingStatus::Returned)
+            ->exists();
+        $hasOpenLoan = $user->borrowings()
+            ->where('book_id', $book->id)
+            ->whereIn('status', [BorrowingStatus::Pending, BorrowingStatus::Approved, BorrowingStatus::Overdue])
+            ->exists();
+        $userReview = $user->bookReviews()->where('book_id', $book->id)->first();
 
         return Inertia::render('Borrower/Catalog/Show', [
             'book' => $book,
@@ -100,6 +111,9 @@ class CatalogController extends Controller
             'queueLength' => $book->reservations()
                 ->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Ready])
                 ->count(),
+            'canReview' => $user->isBorrower() && $hasReturnedLoan && ! $hasOpenLoan && $userReview === null,
+            'hasReviewed' => $userReview !== null,
+            'reviews' => $book->reviews()->with('user:id,name')->latest()->get(),
         ]);
     }
 }

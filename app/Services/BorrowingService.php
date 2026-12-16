@@ -237,6 +237,19 @@ class BorrowingService
 
             $message = "We received your return of \"{$transaction->book->title}\".";
 
+            $hasReview = $transaction->user->bookReviews()
+                ->where('book_id', $transaction->book_id)
+                ->exists();
+            $hasOpenLoan = $transaction->user->borrowings()
+                ->where('book_id', $transaction->book_id)
+                ->whereIn('status', [BorrowingStatus::Pending, BorrowingStatus::Approved, BorrowingStatus::Overdue])
+                ->exists();
+            $canReview = ! $hasReview && ! $hasOpenLoan;
+
+            if ($canReview) {
+                $message .= ' Please rate and review this book.';
+            }
+
             if ($fine !== null) {
                 $message .= " A fine of ₱{$fine->amount} was assessed for {$fine->days_late} overdue day(s).";
             }
@@ -245,7 +258,7 @@ class BorrowingService
                 type: 'borrowing.returned',
                 title: 'Book returned',
                 message: $message,
-                url: '/my-fines',
+                url: $canReview ? route('catalog.show', $transaction->book_id) : route('fines.index'),
                 meta: ['transaction_id' => $transaction->id, 'fine_id' => $fine?->id],
             ));
 

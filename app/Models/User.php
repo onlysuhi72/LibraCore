@@ -98,6 +98,14 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(Fine::class);
     }
 
+    /**
+     * @return HasMany<BookReview, $this>
+     */
+    public function bookReviews(): HasMany
+    {
+        return $this->hasMany(BookReview::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

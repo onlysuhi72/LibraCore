@@ -39,6 +39,16 @@ export type Book = {
     available_copies_count?: number;
     borrowed_copies_count?: number;
     borrow_count?: number;
+    reviews_count?: number;
+    reviews_avg_rating?: number | string | null;
+};
+
+export type BookReview = {
+    id: number;
+    rating: number;
+    body: string;
+    created_at: string;
+    user: { id: number; name: string };
 };
 
 export type BookCopy = {

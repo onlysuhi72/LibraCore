@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Storage;
  * @property-read int|null $available_copies_count
  * @property-read int|null $borrowed_copies_count
  * @property-read int|null $borrow_count
+ * @property-read int|null $reviews_count
+ * @property-read float|string|null $reviews_avg_rating
  */
 #[Fillable([
     'category_id',
@@ -73,6 +75,14 @@ class Book extends Model
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);
+    }
+
+    /**
+     * @return HasMany<BookReview, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(BookReview::class);
     }
 
     /**
