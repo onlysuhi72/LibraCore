@@ -1,33 +1,15 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { ArrowRight, Flame, Sparkles, Star } from '@lucide/vue';
-import { ref } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
 import { Button } from '@/components/ui/button';
-import { borrow, reserve, show } from '@/routes/catalog';
+import { show } from '@/routes/catalog';
 import type { Book } from '@/types';
 
 defineProps<{
     books: Book[];
     popular: boolean;
 }>();
-
-const processingBookId = ref<number | null>(null);
-
-function requestBook(book: Book): void {
-    processingBookId.value = book.id;
-
-    router.post(
-        (book.available_copies_count ?? 0) > 0
-            ? borrow.url(book.id)
-            : reserve.url(book.id),
-        {},
-        {
-            preserveScroll: true,
-            onFinish: () => (processingBookId.value = null),
-        },
-    );
-}
 </script>
 
 <template>
@@ -157,20 +139,11 @@ function requestBook(book: Book): void {
                             }}
                         </span>
                     </div>
-                    <Button
-                        size="sm"
-                        class="shrink-0 gap-2"
-                        :disabled="processingBookId !== null"
-                        @click="requestBook(book)"
-                    >
-                        {{
-                            processingBookId === book.id
-                                ? 'Working…'
-                                : (book.available_copies_count ?? 0) > 0
-                                  ? 'Borrow'
-                                  : 'Reserve'
-                        }}
-                        <ArrowRight class="size-3.5" />
+                    <Button size="sm" class="shrink-0 gap-2" as-child>
+                        <Link :href="show(book.id)">
+                            View Book
+                            <ArrowRight class="size-3.5" />
+                        </Link>
                     </Button>
                 </div>
             </article>
