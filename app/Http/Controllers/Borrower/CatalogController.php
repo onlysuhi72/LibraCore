@@ -94,7 +94,10 @@ class CatalogController extends Controller
             ->where('book_id', $book->id)
             ->whereIn('status', [BorrowingStatus::Pending, BorrowingStatus::Approved, BorrowingStatus::Overdue])
             ->exists();
-        $userReview = $user->bookReviews()->where('book_id', $book->id)->first();
+        $userReview = $user->bookReviews()
+            ->with('user:id,name')
+            ->where('book_id', $book->id)
+            ->first();
 
         return Inertia::render('Borrower/Catalog/Show', [
             'book' => $book,
@@ -112,7 +115,7 @@ class CatalogController extends Controller
                 ->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Ready])
                 ->count(),
             'canReview' => $user->isBorrower() && $hasReturnedLoan && ! $hasOpenLoan && $userReview === null,
-            'hasReviewed' => $userReview !== null,
+            'userReview' => $userReview,
             'reviews' => $book->reviews()->with('user:id,name')->latest()->get(),
         ]);
     }

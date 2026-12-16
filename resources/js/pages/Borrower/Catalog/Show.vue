@@ -6,10 +6,13 @@ import {
     CheckCircle2,
     Clock,
     LibraryBig,
+    Pencil,
     Star,
+    Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
+import ConfirmDialog from '@/components/library/ConfirmDialog.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import StatusBadge from '@/components/library/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
@@ -20,7 +23,19 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { store as storeReview } from '@/routes/catalog/reviews';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    destroy as deleteReview,
+    store as storeReview,
+    update as updateReview,
+} from '@/routes/catalog/reviews';
 import { formatDate } from '@/lib/format';
 import { index as borrowingsIndex } from '@/routes/borrowings';
 import {
@@ -52,13 +67,18 @@ const props = defineProps<{
     } | null;
     queueLength: number;
     canReview: boolean;
-    hasReviewed: boolean;
+    userReview: BookReview | null;
     reviews: BookReview[];
 }>();
 
 const page = usePage();
 const processing = ref(false);
-const reviewForm = useForm({ rating: 0, body: '' });
+const editReviewOpen = ref(false);
+const deleteReviewOpen = ref(false);
+const reviewForm = useForm({
+    rating: props.userReview?.rating ?? 0,
+    body: props.userReview?.body ?? '',
+});
 const reviewStars = [1, 2, 3, 4, 5];
 const error = computed(
     () => (page.props.errors as Record<string, string>).book,
@@ -84,10 +104,46 @@ function submit(url: string): void {
 }
 
 function submitReview(): void {
-    reviewForm.post(storeReview.url(props.book.id), {
-        preserveScroll: true,
-        onSuccess: () => reviewForm.reset(),
-    });
+    reviewForm.post(storeReview.url(props.book.id), { preserveScroll: true });
+}
+
+function openReviewEditor(): void {
+    if (!props.userReview) {
+        return;
+    }
+
+    reviewForm.rating = props.userReview.rating;
+    reviewForm.body = props.userReview.body;
+    reviewForm.clearErrors();
+    editReviewOpen.value = true;
+}
+
+function updateBorrowerReview(): void {
+    if (!props.userReview) {
+        return;
+    }
+
+    reviewForm.put(
+        updateReview.url({ book: props.book.id, review: props.userReview.id }),
+        {
+            preserveScroll: true,
+            onSuccess: () => (editReviewOpen.value = false),
+        },
+    );
+}
+
+function deleteBorrowerReview(): void {
+    if (!props.userReview) {
+        return;
+    }
+
+    router.delete(
+        deleteReview.url({ book: props.book.id, review: props.userReview.id }),
+        {
+            preserveScroll: true,
+            onFinish: () => (deleteReviewOpen.value = false),
+        },
+    );
 }
 </script>
 
@@ -445,14 +501,7 @@ function submitReview(): void {
                 </form>
 
                 <p
-                    v-else-if="hasReviewed"
-                    class="rounded-lg bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
-                >
-                    Thank you. You have already reviewed this book.
-                </p>
-
-                <p
-                    v-else
+                    v-else-if="!userReview"
                     class="rounded-lg bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
                 >
                     You can rate and review this book after your borrowing has
@@ -494,6 +543,31 @@ function submitReview(): void {
                             </div>
                         </div>
                         <p class="text-sm leading-relaxed">{{ review.body }}</p>
+                        <div
+                            v-if="userReview?.id === review.id"
+                            class="flex justify-end"
+                        >
+                            <div class="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    @click="openReviewEditor"
+                                >
+                                    <Pencil class="size-3.5" />
+                                    Edit review
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="deleteReviewOpen = true"
+                                >
+                                    <Trash2 class="size-3.5" />
+                                    Delete review
+                                </Button>
+                            </div>
+                        </div>
                     </article>
                 </div>
                 <p v-else class="text-sm text-muted-foreground">
@@ -502,5 +576,112 @@ function submitReview(): void {
                 </p>
             </CardContent>
         </Card>
+
+        <Dialog v-model:open="editReviewOpen">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit your review</DialogTitle>
+                    <DialogDescription>
+                        Update your rating and review for {{ book.title }}.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form class="grid gap-4" @submit.prevent="updateBorrowerReview">
+                    <div class="grid gap-2">
+                        <label
+                            class="text-sm font-medium"
+                            for="edit-review-rating"
+                        >
+                            Your rating
+                        </label>
+                        <div
+                            id="edit-review-rating"
+                            class="flex items-center gap-1"
+                            role="group"
+                            aria-label="Choose a rating from one to five stars"
+                        >
+                            <button
+                                v-for="star in reviewStars"
+                                :key="star"
+                                type="button"
+                                :aria-label="`${star} out of 5 stars`"
+                                :aria-pressed="reviewForm.rating === star"
+                                class="rounded p-1 transition-colors hover:bg-[#D4AA7D]/15 focus-visible:ring-2 focus-visible:ring-ring"
+                                @click="reviewForm.rating = star"
+                            >
+                                <Star
+                                    class="size-7"
+                                    :class="
+                                        reviewForm.rating >= star
+                                            ? 'fill-[#D4AA7D] text-[#8a6234]'
+                                            : 'text-muted-foreground'
+                                    "
+                                />
+                            </button>
+                        </div>
+                        <p
+                            v-if="reviewForm.errors.rating"
+                            class="text-xs text-destructive"
+                        >
+                            {{ reviewForm.errors.rating }}
+                        </p>
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label
+                            class="text-sm font-medium"
+                            for="edit-review-body"
+                        >
+                            Your review
+                        </label>
+                        <textarea
+                            id="edit-review-body"
+                            v-model="reviewForm.body"
+                            rows="4"
+                            maxlength="2000"
+                            required
+                            class="w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                        />
+                        <p
+                            v-if="reviewForm.errors.body"
+                            class="text-xs text-destructive"
+                        >
+                            {{ reviewForm.errors.body }}
+                        </p>
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            :disabled="reviewForm.processing"
+                            @click="editReviewOpen = false"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            :disabled="
+                                reviewForm.processing || reviewForm.rating === 0
+                            "
+                        >
+                            {{
+                                reviewForm.processing
+                                    ? 'Saving…'
+                                    : 'Save changes'
+                            }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+
+        <ConfirmDialog
+            v-model="deleteReviewOpen"
+            title="Delete your review?"
+            :description="`Your rating and review for ${book.title} will be permanently deleted.`"
+            confirm-label="Delete review"
+            @confirm="deleteBorrowerReview"
+        />
     </div>
 </template>

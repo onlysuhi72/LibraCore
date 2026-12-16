@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\BookReview;
 use App\Services\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class BookReviewController extends Controller
@@ -63,6 +64,38 @@ class BookReviewController extends Controller
         return back()->with('toast', [
             'type' => 'success',
             'message' => 'Your review has been submitted.',
+        ]);
+    }
+
+    public function update(BookReviewRequest $request, Book $book, BookReview $review): RedirectResponse
+    {
+        $borrower = $request->user();
+
+        abort_unless($review->book_id === $book->id && $review->user_id === $borrower->id, 404);
+
+        $review->update([
+            'rating' => $request->integer('rating'),
+            'body' => $request->string('body')->toString(),
+        ]);
+
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => 'Your review has been updated.',
+        ]);
+    }
+
+    public function destroy(Request $request, Book $book, BookReview $review): RedirectResponse
+    {
+        $borrower = $request->user();
+
+        abort_unless($borrower?->isBorrower(), 403);
+        abort_unless($review->book_id === $book->id && $review->user_id === $borrower->id, 404);
+
+        $review->delete();
+
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => 'Your review has been deleted.',
         ]);
     }
 }

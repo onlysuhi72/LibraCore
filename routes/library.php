@@ -26,6 +26,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('catalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
     Route::post('catalog/{book}/borrow', [BorrowingController::class, 'store'])->name('catalog.borrow');
     Route::post('catalog/{book}/reviews', [BookReviewController::class, 'store'])->name('catalog.reviews.store');
+    Route::put('catalog/{book}/reviews/{review}', [BookReviewController::class, 'update'])->name('catalog.reviews.update');
+    Route::delete('catalog/{book}/reviews/{review}', [BookReviewController::class, 'destroy'])->name('catalog.reviews.destroy');
     Route::post('catalog/{book}/reserve', [ReservationController::class, 'store'])->name('catalog.reserve');
 
     Route::get('my-borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');

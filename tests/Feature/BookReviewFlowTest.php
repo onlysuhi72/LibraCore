@@ -146,6 +146,77 @@ test('a borrower cannot submit a second review for the same book', function () {
     expect(BookReview::count())->toBe(1);
 });
 
+test('a borrower can edit their own book review', function () {
+    $borrower = User::factory()->create();
+    $book = Book::factory()->create();
+    $review = BookReview::factory()->create([
+        'user_id' => $borrower->id,
+        'book_id' => $book->id,
+        'rating' => 3,
+        'body' => 'The first version of my review.',
+    ]);
+
+    $this->actingAs($borrower)
+        ->put(route('catalog.reviews.update', [$book, $review]), [
+            'rating' => 5,
+            'body' => 'I changed my mind. This book is excellent.',
+        ])
+        ->assertRedirect();
+
+    expect($review->refresh()->rating)->toBe(5)
+        ->and($review->body)->toBe('I changed my mind. This book is excellent.');
+});
+
+test('a borrower cannot edit another borrower\'s book review', function () {
+    $borrower = User::factory()->create();
+    $reviewOwner = User::factory()->create();
+    $book = Book::factory()->create();
+    $review = BookReview::factory()->create([
+        'user_id' => $reviewOwner->id,
+        'book_id' => $book->id,
+    ]);
+
+    $this->actingAs($borrower)
+        ->put(route('catalog.reviews.update', [$book, $review]), [
+            'rating' => 1,
+            'body' => 'Not my review.',
+        ])
+        ->assertNotFound();
+
+    expect($review->refresh()->user_id)->toBe($reviewOwner->id);
+});
+
+test('a borrower can delete their own book review', function () {
+    $borrower = User::factory()->create();
+    $book = Book::factory()->create();
+    $review = BookReview::factory()->create([
+        'user_id' => $borrower->id,
+        'book_id' => $book->id,
+    ]);
+
+    $this->actingAs($borrower)
+        ->delete(route('catalog.reviews.destroy', [$book, $review]))
+        ->assertRedirect();
+
+    expect(BookReview::count())->toBe(0);
+});
+
+test('a borrower cannot delete another borrower\'s book review', function () {
+    $borrower = User::factory()->create();
+    $reviewOwner = User::factory()->create();
+    $book = Book::factory()->create();
+    $review = BookReview::factory()->create([
+        'user_id' => $reviewOwner->id,
+        'book_id' => $book->id,
+    ]);
+
+    $this->actingAs($borrower)
+        ->delete(route('catalog.reviews.destroy', [$book, $review]))
+        ->assertNotFound();
+
+    expect(BookReview::count())->toBe(1);
+});
+
 test('an administrator cannot submit a book review', function () {
     $admin = User::factory()->admin()->create();
     $book = Book::factory()->create();
