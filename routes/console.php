@@ -18,13 +18,13 @@ Artisan::command('library:mark-overdue', function (BorrowingService $borrowings)
 Artisan::command('library:send-due-reminders', function (BorrowingService $borrowings): void {
     $count = $borrowings->sendDueReminders();
     $this->info("Sent {$count} due reminder(s).");
-})->purpose('Notify borrowers whose loans are due tomorrow');
+})->purpose('Email borrowers two days before due and notify them the day before');
 
 Artisan::command('library:expire-reservations', function (ReservationService $reservations): void {
     $count = $reservations->expireStale();
     $this->info("Expired {$count} reservation(s).");
 })->purpose('Expire reservations that were not collected in time');
 
-Schedule::command('library:mark-overdue')->dailyAt('00:05');
-Schedule::command('library:send-due-reminders')->dailyAt('08:00');
+Schedule::command('library:mark-overdue')->dailyAt('00:05')->withoutOverlapping();
+Schedule::command('library:send-due-reminders')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('library:expire-reservations')->dailyAt('00:10');

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
 use App\Enums\ReservationStatus;
+use App\Mail\BorrowingReminderMail;
 use App\Models\Book;
 use App\Models\BorrowingTransaction;
 use App\Models\LibrarySetting;
@@ -12,6 +13,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\LibraryNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class BorrowingService
@@ -356,6 +358,8 @@ class BorrowingService
             'renewal_count' => $transaction->renewal_count + 1,
             'renewal_requested_at' => null,
             'status' => BorrowingStatus::Approved,
+            'due_reminder_sent_at' => null,
+            'overdue_reminder_sent_at' => null,
         ]);
 
         $this->activity->log(
@@ -409,40 +413,133 @@ class BorrowingService
         $loans = BorrowingTransaction::query()
             ->with(['user', 'book'])
             ->where('status', BorrowingStatus::Approved)
+            ->whereNull('returned_at')
             ->whereDate('due_date', '<', today())
             ->get();
 
+        $count = 0;
+
         foreach ($loans as $loan) {
-            $loan->update(['status' => BorrowingStatus::Overdue]);
+            $wasMarkedOverdue = DB::transaction(function () use ($loan): bool {
+                $lockedLoan = BorrowingTransaction::query()
+                    ->with(['user', 'book'])
+                    ->lockForUpdate()
+                    ->find($loan->id);
 
-            $this->activity->log(
-                null,
-                'borrowing.overdue',
-                "\"{$loan->book->title}\" borrowed by {$loan->user->name} is now overdue.",
-                $loan,
-            );
+                if ($lockedLoan === null
+                    || $lockedLoan->status !== BorrowingStatus::Approved
+                    || $lockedLoan->returned_at !== null
+                    || $lockedLoan->due_date === null
+                    || ! $lockedLoan->due_date->isBefore(today())) {
+                    return false;
+                }
 
-            $loan->user->notify(new LibraryNotification(
-                type: 'borrowing.overdue',
-                title: 'Book overdue',
-                message: "Your loan of \"{$loan->book->title}\" is overdue. Please return it as soon as possible to avoid additional fines.",
-                url: '/my-borrowings',
-                meta: ['transaction_id' => $loan->id],
-            ));
+                $settings = LibrarySetting::current();
+                $daysOverdue = (int) $lockedLoan->due_date->diffInDays(today());
+                $estimatedFine = max(0, $daysOverdue - $settings->grace_period_days)
+                    * (float) $settings->fine_per_day;
+
+                Mail::mailer('smtp')
+                    ->to($lockedLoan->user->email)
+                    ->send(new BorrowingReminderMail(
+                        borrowerName: $lockedLoan->user->name,
+                        bookTitle: $lockedLoan->book->title,
+                        dueDate: $lockedLoan->due_date,
+                        borrowingsUrl: route('borrowings.index'),
+                        isOverdue: true,
+                        daysOverdue: $daysOverdue,
+                        gracePeriodDays: $settings->grace_period_days,
+                        finePerDay: (float) $settings->fine_per_day,
+                        estimatedFine: $estimatedFine,
+                    ));
+
+                $lockedLoan->update([
+                    'status' => BorrowingStatus::Overdue,
+                    'overdue_reminder_sent_at' => now(),
+                ]);
+
+                $this->activity->log(
+                    null,
+                    'borrowing.overdue',
+                    "\"{$lockedLoan->book->title}\" borrowed by {$lockedLoan->user->name} is now overdue.",
+                    $lockedLoan,
+                );
+
+                $lockedLoan->user->notify(new LibraryNotification(
+                    type: 'borrowing.overdue',
+                    title: 'Book overdue',
+                    message: "Your loan of \"{$lockedLoan->book->title}\" is overdue. Please return it as soon as possible to avoid additional fines.",
+                    url: '/my-borrowings',
+                    meta: ['transaction_id' => $lockedLoan->id],
+                ));
+
+                return true;
+            });
+
+            if ($wasMarkedOverdue) {
+                $count++;
+            }
         }
 
-        return $loans->count();
+        return $count;
     }
 
     public function sendDueReminders(): int
     {
-        $loans = BorrowingTransaction::query()
+        $loansDueInTwoDays = BorrowingTransaction::query()
             ->with(['user', 'book'])
             ->active()
+            ->whereNull('returned_at')
+            ->whereNull('due_reminder_sent_at')
+            ->whereDate('due_date', today()->addDays(2))
+            ->get();
+
+        $emailCount = 0;
+
+        foreach ($loansDueInTwoDays as $loan) {
+            $wasSent = DB::transaction(function () use ($loan): bool {
+                $lockedLoan = BorrowingTransaction::query()
+                    ->with(['user', 'book'])
+                    ->lockForUpdate()
+                    ->find($loan->id);
+
+                if ($lockedLoan === null
+                    || ! $lockedLoan->status->isActive()
+                    || $lockedLoan->returned_at !== null
+                    || $lockedLoan->due_date === null
+                    || ! $lockedLoan->due_date->isSameDay(today()->addDays(2))
+                    || $lockedLoan->due_reminder_sent_at !== null) {
+                    return false;
+                }
+
+                Mail::mailer('smtp')
+                    ->to($lockedLoan->user->email)
+                    ->send(new BorrowingReminderMail(
+                        borrowerName: $lockedLoan->user->name,
+                        bookTitle: $lockedLoan->book->title,
+                        dueDate: $lockedLoan->due_date,
+                        borrowingsUrl: route('borrowings.index'),
+                        isOverdue: false,
+                    ));
+
+                $lockedLoan->update(['due_reminder_sent_at' => now()]);
+
+                return true;
+            });
+
+            if ($wasSent) {
+                $emailCount++;
+            }
+        }
+
+        $loansDueTomorrow = BorrowingTransaction::query()
+            ->with(['user', 'book'])
+            ->active()
+            ->whereNull('returned_at')
             ->whereDate('due_date', today()->addDay())
             ->get();
 
-        foreach ($loans as $loan) {
+        foreach ($loansDueTomorrow as $loan) {
             $loan->user->notify(new LibraryNotification(
                 type: 'borrowing.due',
                 title: 'Book due tomorrow',
@@ -452,6 +549,6 @@ class BorrowingService
             ));
         }
 
-        return $loans->count();
+        return $emailCount;
     }
 }

@@ -2,12 +2,15 @@
 
 use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingStatus;
+use App\Mail\BorrowingReminderMail;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\BorrowingTransaction;
 use App\Models\User;
 use App\Services\BorrowingService;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
     Cache::forget('library-settings');
@@ -157,6 +160,8 @@ test('a borrower can request a renewal and an administrator can approve it', fun
 });
 
 test('marking a loan overdue notifies the borrower only once', function () {
+    Mail::fake();
+
     $transaction = BorrowingTransaction::factory()->create([
         'status' => BorrowingStatus::Approved,
         'borrowed_at' => today()->subDays(4),
@@ -167,21 +172,81 @@ test('marking a loan overdue notifies the borrower only once', function () {
 
     expect($service->markOverdue())->toBe(1)
         ->and($transaction->refresh()->status)->toBe(BorrowingStatus::Overdue)
+        ->and($transaction->overdue_reminder_sent_at)->not->toBeNull()
         ->and($transaction->user->notifications()->count())->toBe(1);
 
     expect($service->markOverdue())->toBe(0)
         ->and($transaction->user->notifications()->count())->toBe(1);
+
+    Mail::assertSent(BorrowingReminderMail::class, function (BorrowingReminderMail $mail) use ($transaction): bool {
+        return $mail->isOverdue
+            && $mail->bookTitle === $transaction->book->title
+            && $mail->daysOverdue === 1
+            && $mail->estimatedFine === 5.0
+            && $mail->borrowingsUrl === route('borrowings.index');
+    });
 });
 
-test('due reminders are sent only for loans due tomorrow', function () {
-    $dueTomorrow = BorrowingTransaction::factory()->approved()->create([
-        'due_date' => today()->addDay(),
+test('due reminder emails are sent only once two days before active loans are due', function () {
+    Mail::fake();
+
+    $dueInTwoDays = BorrowingTransaction::factory()->approved()->create([
+        'due_date' => today()->addDays(2),
     ]);
     $dueLater = BorrowingTransaction::factory()->approved()->create([
         'due_date' => today()->addDays(5),
     ]);
+    $returned = BorrowingTransaction::factory()->create([
+        'status' => BorrowingStatus::Returned,
+        'due_date' => today()->addDays(2),
+        'returned_at' => now(),
+    ]);
 
     expect(app(BorrowingService::class)->sendDueReminders())->toBe(1)
-        ->and($dueTomorrow->user->notifications()->count())->toBe(1)
-        ->and($dueLater->user->notifications()->count())->toBe(0);
+        ->and($dueInTwoDays->refresh()->due_reminder_sent_at)->not->toBeNull()
+        ->and($dueLater->refresh()->due_reminder_sent_at)->toBeNull()
+        ->and($returned->refresh()->due_reminder_sent_at)->toBeNull();
+
+    expect(app(BorrowingService::class)->sendDueReminders())->toBe(0);
+
+    Mail::assertSent(BorrowingReminderMail::class, function (BorrowingReminderMail $mail) use ($dueInTwoDays): bool {
+        return ! $mail->isOverdue
+            && $mail->bookTitle === $dueInTwoDays->book->title
+            && $mail->dueDate->isSameDay(today()->addDays(2))
+            && $mail->borrowingsUrl === route('borrowings.index');
+    });
+});
+
+test('returned loans do not receive overdue reminder emails', function () {
+    Mail::fake();
+
+    BorrowingTransaction::factory()->create([
+        'status' => BorrowingStatus::Returned,
+        'due_date' => today()->subDay(),
+        'returned_at' => now(),
+    ]);
+
+    expect(app(BorrowingService::class)->markOverdue())->toBe(0);
+
+    Mail::assertNothingSent();
+});
+
+test('overdue reminder email shows the return link and estimated fine details', function () {
+    $mail = new BorrowingReminderMail(
+        borrowerName: 'Taylor Reader',
+        bookTitle: 'A Library Book',
+        dueDate: CarbonImmutable::parse('2026-12-13'),
+        borrowingsUrl: route('borrowings.index'),
+        isOverdue: true,
+        daysOverdue: 3,
+        gracePeriodDays: 1,
+        finePerDay: 5,
+        estimatedFine: 10,
+    );
+
+    $mail->assertSeeInHtml('Your book is overdue')
+        ->assertSeeInHtml('A Library Book')
+        ->assertSeeInHtml('December 13, 2026')
+        ->assertSeeInHtml('₱10.00')
+        ->assertSeeInHtml(route('borrowings.index'));
 });

@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $borrowed_at
  * @property Carbon|null $due_date
  * @property Carbon|null $returned_at
+ * @property Carbon|null $due_reminder_sent_at
+ * @property Carbon|null $overdue_reminder_sent_at
  * @property string|null $rejection_reason
  * @property int $renewal_count
  * @property Carbon|null $renewal_requested_at
@@ -39,6 +41,8 @@ use Illuminate\Support\Carbon;
     'borrowed_at',
     'due_date',
     'returned_at',
+    'due_reminder_sent_at',
+    'overdue_reminder_sent_at',
     'rejection_reason',
     'renewal_count',
     'renewal_requested_at',
@@ -67,6 +71,8 @@ class BorrowingTransaction extends Model
             'borrowed_at' => 'date',
             'due_date' => 'date',
             'returned_at' => 'datetime',
+            'due_reminder_sent_at' => 'datetime',
+            'overdue_reminder_sent_at' => 'datetime',
             'renewal_requested_at' => 'datetime',
         ];
     }
