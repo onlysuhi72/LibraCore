@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { CheckCheck, Clock } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/library/EmptyState.vue';
@@ -39,6 +39,8 @@ const props = defineProps<{
     status: string;
     counts: { pending: number; ready: number; history: number };
 }>();
+
+usePoll(5_000, { only: ['reservations', 'counts'] });
 
 const processing = ref(false);
 

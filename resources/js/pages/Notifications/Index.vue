@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePoll } from '@inertiajs/vue3';
 import { Bell, CheckCheck } from '@lucide/vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -24,6 +24,10 @@ defineProps<{
     notifications: Paginator<AppNotification>;
     unreadCount: number;
 }>();
+
+usePoll(5_000, {
+    only: ['notifications', 'unreadCount', 'notificationsUnread'],
+});
 
 function markAllRead(): void {
     router.post(readAll.url(), {}, { preserveScroll: true });

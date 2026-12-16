@@ -37,6 +37,7 @@ defineOptions({
 usePoll(5_000, {
     only: [
         'stats',
+        'chart',
         'pendingRequests',
         'overdueLoans',
         'recentActivities',

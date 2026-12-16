@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePoll } from '@inertiajs/vue3';
 import BookForm from '@/components/library/BookForm.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,8 @@ defineOptions({
 defineProps<{
     categories: Category[];
 }>();
+
+usePoll(5_000, { only: ['categories'] });
 </script>
 
 <template>

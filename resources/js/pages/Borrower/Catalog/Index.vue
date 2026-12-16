@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import {
     BookOpen,
     LayoutGrid,
@@ -46,6 +46,15 @@ const props = defineProps<{
         sort: string;
     };
 }>();
+
+usePoll(5_000, {
+    only: [
+        'books',
+        'categories',
+        'recommendations',
+        'recommendationsArePopular',
+    ],
+});
 
 const filters = reactive({
     search: props.filters.search ?? '',

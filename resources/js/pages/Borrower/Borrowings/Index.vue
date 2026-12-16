@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { BookMarked, Clock, RefreshCw, X } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -33,11 +33,13 @@ const props = defineProps<{
 
 const processing = ref<string | null>(null);
 
-const tabs = [
+usePoll(5_000, { only: ['borrowings', 'counts'] });
+
+const tabs = computed(() => [
     { key: 'active', label: 'Borrowed', count: props.counts.active },
     { key: 'pending', label: 'Requests', count: props.counts.pending },
     { key: 'history', label: 'History', count: props.counts.history },
-];
+]);
 
 function changeTab(tab: string): void {
     router.get(borrowingsIndex.url(), { tab }, { preserveState: true });

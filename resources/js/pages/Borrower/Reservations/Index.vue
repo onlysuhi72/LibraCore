@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { Clock, X } from '@lucide/vue';
 import { ref } from 'vue';
 import BookCover from '@/components/library/BookCover.vue';
@@ -26,6 +26,8 @@ defineOptions({
 defineProps<{
     reservations: Paginator<Reservation>;
 }>();
+
+usePoll(5_000, { only: ['reservations'] });
 
 const processing = ref<number | null>(null);
 

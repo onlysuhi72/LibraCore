@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { Wallet } from '@lucide/vue';
 import { reactive, ref } from 'vue';
 import ConfirmDialog from '@/components/library/ConfirmDialog.vue';
@@ -37,6 +37,8 @@ const props = defineProps<{
     filters: { search: string };
     summary: { unpaid_total: number; paid_total: number; unpaid_count: number };
 }>();
+
+usePoll(5_000, { only: ['fines', 'summary'] });
 
 const search = reactive({ value: props.filters.search ?? '' });
 const processing = ref(false);

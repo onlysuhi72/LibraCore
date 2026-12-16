@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BookOpen,
@@ -70,6 +70,18 @@ const props = defineProps<{
     userReview: BookReview | null;
     reviews: BookReview[];
 }>();
+
+usePoll(5_000, {
+    only: [
+        'book',
+        'userRequest',
+        'userReservation',
+        'queueLength',
+        'canReview',
+        'userReview',
+        'reviews',
+    ],
+});
 
 const page = usePage();
 const processing = ref(false);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePoll } from '@inertiajs/vue3';
 import { Wallet } from '@lucide/vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
@@ -21,6 +21,8 @@ defineProps<{
     fines: Paginator<Fine>;
     summary: { unpaid_total: number; paid_total: number };
 }>();
+
+usePoll(5_000, { only: ['fines', 'summary'] });
 </script>
 
 <template>

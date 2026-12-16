@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BookMarked,
@@ -71,6 +71,10 @@ const props = defineProps<{
     fines: Fine[];
     reservations: Reservation[];
 }>();
+
+usePoll(5_000, {
+    only: ['borrower', 'stats', 'history', 'fines', 'reservations'],
+});
 
 const editOpen = ref(false);
 

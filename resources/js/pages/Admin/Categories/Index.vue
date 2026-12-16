@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm, usePoll } from '@inertiajs/vue3';
 import { Pencil, Plus, Tags, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import ConfirmDialog from '@/components/library/ConfirmDialog.vue';
@@ -44,6 +44,8 @@ defineOptions({
 defineProps<{
     categories: Category[];
 }>();
+
+usePoll(5_000, { only: ['categories'] });
 
 const dialogOpen = ref(false);
 const editing = ref<Category | null>(null);

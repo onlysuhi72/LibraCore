@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePoll } from '@inertiajs/vue3';
 import {
     BarChart3,
     BookOpen,
@@ -74,6 +74,16 @@ defineProps<{
         overdue_loans: number;
     })[];
 }>();
+
+usePoll(30_000, {
+    only: [
+        'summary',
+        'inventory',
+        'mostBorrowed',
+        'overdue',
+        'borrowerActivity',
+    ],
+});
 
 function printReport(): void {
     window.print();

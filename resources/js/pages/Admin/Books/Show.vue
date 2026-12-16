@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BookCopy as BookCopyIcon,
@@ -73,6 +73,17 @@ const props = defineProps<{
     activeLoans: number;
     hasOpenLoans: boolean;
 }>();
+
+usePoll(5_000, {
+    only: [
+        'book',
+        'copies',
+        'reviews',
+        'transactions',
+        'activeLoans',
+        'hasOpenLoans',
+    ],
+});
 
 const copyDialogOpen = ref(false);
 const editingCopy = ref<BookCopy | null>(null);

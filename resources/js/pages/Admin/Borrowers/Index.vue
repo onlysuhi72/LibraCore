@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { Search, UserCheck, UserX, Users } from '@lucide/vue';
 import { reactive, ref } from 'vue';
 import EmptyState from '@/components/library/EmptyState.vue';
@@ -40,6 +40,8 @@ const props = defineProps<{
     filters: { search: string; status: string | null };
     counts: { total: number; active: number; inactive: number };
 }>();
+
+usePoll(5_000, { only: ['borrowers', 'counts'] });
 
 const filters = reactive({
     search: props.filters.search ?? '',
