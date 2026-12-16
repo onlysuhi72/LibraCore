@@ -33,6 +33,12 @@ class BorrowingService
             ]);
         }
 
+        if ($borrower->borrowings()->overdue()->exists()) {
+            throw ValidationException::withMessages([
+                'book' => 'You have overdue books. Please return them before borrowing another book.',
+            ]);
+        }
+
         if ($borrower->activeBorrowingsCount() >= $settings->borrowing_limit) {
             throw ValidationException::withMessages([
                 'book' => "You have reached the borrowing limit of {$settings->borrowing_limit} books.",
