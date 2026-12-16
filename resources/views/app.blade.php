@@ -6,9 +6,17 @@
 
         <style>
             html {
-                background-color: #f7f5f0;
+                background-color: var(--background, #f7f5f0);
             }
         </style>
+
+        <script>
+            try {
+                if (localStorage.getItem('libracore-theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch {}
+        </script>
 
         <link rel="icon" href="/images/libracore-logo.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/libracore-logo.png">

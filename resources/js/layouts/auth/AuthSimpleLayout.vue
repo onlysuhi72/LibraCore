@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { home } from '@/routes';
 
 const props = defineProps<{
@@ -21,12 +22,19 @@ const largeLogoPages = [
 const hasLargeLogo = computed<boolean>(() =>
     largeLogoPages.includes(props.title ?? ''),
 );
+
+const hasMagellanLogo = computed<boolean>(() =>
+    ['Log in to your account', 'Create an account'].includes(props.title ?? ''),
+);
 </script>
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
     >
+        <div class="absolute top-4 right-4">
+            <ThemeToggle />
+        </div>
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
                 <div class="flex flex-col items-center gap-4">
@@ -52,6 +60,23 @@ const hasLargeLogo = computed<boolean>(() =>
                     </div>
                 </div>
                 <slot />
+            </div>
+            <div
+                v-if="hasMagellanLogo"
+                class="mt-8 flex justify-center border-t border-border/60 pt-6"
+            >
+                <img
+                    src="/images/magellan-logo.png"
+                    alt="Magellan"
+                    class="h-auto w-56 max-w-full object-contain dark:hidden"
+                    loading="lazy"
+                />
+                <img
+                    src="/images/magellan-logo-white.png"
+                    alt="Magellan"
+                    class="hidden h-auto w-56 max-w-full object-contain dark:block"
+                    loading="lazy"
+                />
             </div>
         </div>
     </div>

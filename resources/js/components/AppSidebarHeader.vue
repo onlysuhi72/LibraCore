@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Bell } from '@lucide/vue';
 import { computed } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { index as notifications } from '@/routes/notifications';
 import type { BreadcrumbItem, User } from '@/types';
@@ -33,6 +34,7 @@ const unread = computed(() => Number(page.props.notificationsUnread ?? 0));
         </div>
 
         <div class="flex shrink-0 items-center gap-3">
+            <ThemeToggle />
             <span
                 v-if="user"
                 class="hidden rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground sm:inline-flex"

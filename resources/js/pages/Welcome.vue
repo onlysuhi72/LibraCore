@@ -17,6 +17,7 @@ import {
     MapPin,
 } from '@lucide/vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard, register, signIn } from '@/routes';
 
@@ -45,21 +46,21 @@ const features = [
         description:
             'Review requests, assign available copies, process returns, and handle renewals in one place.',
         icon: ClipboardList,
-        tone: 'bg-[#D2D8B3]/50 text-[#5c6b3a]',
+        tone: 'bg-[#D4AA7D]/25 text-[#8a6234]',
     },
     {
         title: 'Reservations & queues',
         description:
             'Let borrowers reserve unavailable titles and get notified automatically when a copy is ready.',
         icon: Clock,
-        tone: 'bg-[#EFD09E]/50 text-[#8a6a24]',
+        tone: 'bg-[#D4AA7D]/25 text-[#8a6234]',
     },
     {
         title: 'Fines & reports',
         description:
             'Assess overdue fines, record payments, and export circulation and inventory reports.',
         icon: BarChart3,
-        tone: 'bg-[#90A9B7]/30 text-[#4b6674]',
+        tone: 'bg-[#D4AA7D]/25 text-[#8a6234]',
     },
 ];
 
@@ -118,9 +119,9 @@ const roles = [
             'Approve requests and process returns',
             'Assess fines and export reports',
         ],
-        card: 'bg-[#272727] text-[#EFEDE6]',
-        muted: 'text-[#EFEDE6]/70',
-        check: 'text-[#EFD09E]',
+        card: 'border border-[#e3dfd5] bg-white text-[#272727]',
+        muted: 'text-[#6b675f]',
+        check: 'text-[#5c6b3a] dark:text-[#D2D8B3]',
     },
     {
         title: 'For borrowers',
@@ -130,9 +131,9 @@ const roles = [
             'Track borrowings, due dates, and fines',
             'Get notified when a reserved copy is ready',
         ],
-        card: 'border border-[#e3dfd5] bg-white',
+        card: 'border border-[#e3dfd5] bg-white text-[#272727]',
         muted: 'text-[#6b675f]',
-        check: 'text-[#5c6b3a]',
+        check: 'text-[#5c6b3a] dark:text-[#D2D8B3]',
     },
 ];
 
@@ -187,11 +188,15 @@ function scrollToTop(): void {
                 </nav>
 
                 <div class="flex items-center gap-2">
+                    <ThemeToggle />
                     <Button variant="ghost" as-child>
                         <Link :href="signIn()">Sign in</Link>
                     </Button>
                     <Button as-child>
-                        <Link :href="register()">Create account</Link>
+                        <Link :href="register()">
+                            <span class="sm:hidden">Join</span>
+                            <span class="hidden sm:inline">Create account</span>
+                        </Link>
                     </Button>
                 </div>
             </div>
@@ -200,10 +205,6 @@ function scrollToTop(): void {
         <main>
             <!-- Hero -->
             <section class="relative overflow-hidden">
-                <div
-                    class="pointer-events-none absolute inset-0 [background-image:radial-gradient(#d9d4c6_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] [background-size:22px_22px]"
-                />
-
                 <div
                     class="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-24"
                 >
@@ -539,44 +540,30 @@ function scrollToTop(): void {
             <!-- Final call to action -->
             <section class="mx-auto w-full max-w-6xl px-6 pb-16">
                 <div
-                    class="relative overflow-hidden rounded-2xl bg-[#272727] px-6 py-10 text-[#EFEDE6] transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/10 sm:px-10"
+                    class="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#e3dfd5] bg-white p-8 text-[#272727] shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#272727]/5 sm:flex-row sm:items-center sm:px-10"
                 >
-                    <div
-                        class="absolute -top-10 -right-10 size-48 rounded-full bg-[#D4AA7D]/20 blur-3xl"
-                    />
-                    <div
-                        class="absolute -bottom-12 left-1/3 size-48 rounded-full bg-[#90A9B7]/20 blur-3xl"
-                    />
-
-                    <div
-                        class="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center"
-                    >
-                        <div>
-                            <p
-                                class="text-2xl font-semibold tracking-tight sm:text-3xl"
-                            >
-                                Ready to open the shelves?
-                            </p>
-                            <p class="mt-2 text-sm text-[#EFEDE6]/70">
-                                Sign in to manage the library, and browse the
-                                catalog as a borrower.
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <Button
-                                class="bg-[#D4AA7D] text-[#272727] hover:bg-[#EFD09E]"
-                                as-child
-                            >
-                                <Link :href="signIn()">Sign in</Link>
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                class="text-[#EFEDE6] hover:bg-white/10 hover:text-white"
-                                as-child
-                            >
-                                <Link :href="dashboard()">Go to dashboard</Link>
-                            </Button>
-                        </div>
+                    <div>
+                        <p
+                            class="text-2xl font-semibold tracking-tight sm:text-3xl"
+                        >
+                            Ready to open the shelves?
+                        </p>
+                        <p class="mt-2 text-sm text-[#6b675f]">
+                            Sign in to manage the library, and browse the
+                            catalog as a borrower.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button as-child>
+                            <Link :href="signIn()">Sign in</Link>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            class="text-[#272727] hover:bg-[#EFEDE6]"
+                            as-child
+                        >
+                            <Link :href="dashboard()">Go to dashboard</Link>
+                        </Button>
                     </div>
                 </div>
             </section>
@@ -646,7 +633,13 @@ function scrollToTop(): void {
                     <img
                         src="/images/magellan-logo.png"
                         alt="Magellan"
-                        class="mx-auto h-auto w-56 max-w-full bg-transparent object-contain object-left sm:mx-0"
+                        class="mx-auto h-auto w-56 max-w-full bg-transparent object-contain object-left sm:mx-0 dark:hidden"
+                        loading="lazy"
+                    />
+                    <img
+                        src="/images/magellan-logo-white.png"
+                        alt="Magellan"
+                        class="mx-auto hidden h-auto w-56 max-w-full bg-transparent object-contain object-left sm:mx-0 dark:block"
                         loading="lazy"
                     />
                     <p class="text-center">
