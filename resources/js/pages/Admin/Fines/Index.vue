@@ -201,7 +201,7 @@ function confirmWaive(): void {
                 />
                 <div v-else class="overflow-x-auto">
                     <table
-                        class="w-full min-w-[1100px] table-fixed text-sm [&_td]:px-4 [&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th]:px-4 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0"
+                        class="w-full min-w-[1180px] table-fixed text-sm [&_td]:px-4 [&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_td:nth-child(4)]:pr-8 [&_td:nth-child(6)]:pl-8 [&_th]:px-4 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0 [&_th:nth-child(4)]:pr-8 [&_th:nth-child(6)]:pl-8"
                     >
                         <thead
                             class="text-left text-xs text-muted-foreground uppercase"
@@ -210,9 +210,15 @@ function confirmWaive(): void {
                                 <th class="pb-2 font-medium">Borrower</th>
                                 <th class="pb-2 font-medium">Book</th>
                                 <th class="pb-2 font-medium">Days late</th>
-                                <th class="pb-2 font-medium">Amount</th>
+                                <th
+                                    class="w-[140px] pb-2 text-right font-medium"
+                                >
+                                    Amount
+                                </th>
                                 <th class="pb-2 font-medium">Assessed</th>
-                                <th class="pb-2 font-medium">Status</th>
+                                <th class="w-[120px] pb-2 font-medium">
+                                    Status
+                                </th>
                                 <th class="pb-2 font-medium">Paid</th>
                                 <th
                                     class="w-[240px] pb-2 text-right font-medium"
@@ -245,13 +251,15 @@ function confirmWaive(): void {
                                 <td class="py-3">
                                     {{ fine.days_late }}
                                 </td>
-                                <td class="py-3 font-medium">
+                                <td
+                                    class="w-[140px] py-3 text-right font-medium whitespace-nowrap"
+                                >
                                     {{ formatCurrency(fine.amount) }}
                                 </td>
                                 <td class="py-3 text-xs text-muted-foreground">
                                     {{ formatDate(fine.assessed_at) }}
                                 </td>
-                                <td class="py-3">
+                                <td class="w-[120px] py-3">
                                     <StatusBadge
                                         :status="fine.status"
                                         :label="fine.status"
