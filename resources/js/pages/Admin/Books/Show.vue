@@ -69,12 +69,14 @@ const props = defineProps<{
     copies: BookCopy[];
     transactions: Borrowing[];
     activeLoans: number;
+    hasOpenLoans: boolean;
 }>();
 
 const copyDialogOpen = ref(false);
 const editingCopy = ref<BookCopy | null>(null);
 const copyToDelete = ref<BookCopy | null>(null);
 const bookDeleteOpen = ref(false);
+const bookDeleteError = ref(false);
 
 const copyForm = useForm({
     copy_code: '',
@@ -133,7 +135,30 @@ function deleteCopy(): void {
 }
 
 function deleteBook(): void {
+    if (bookDeleteError.value) {
+        bookDeleteOpen.value = false;
+        return;
+    }
+
+    if (props.hasOpenLoans) {
+        bookDeleteError.value = true;
+        return;
+    }
+
     router.delete(destroyBook.url(props.book.id));
+}
+
+function openBookDeleteDialog(): void {
+    bookDeleteError.value = false;
+    bookDeleteOpen.value = true;
+}
+
+function closeBookDeleteDialog(isOpen: boolean): void {
+    bookDeleteOpen.value = isOpen;
+
+    if (!isOpen) {
+        bookDeleteError.value = false;
+    }
 }
 </script>
 
@@ -155,7 +180,7 @@ function deleteBook(): void {
                         Edit
                     </Link>
                 </Button>
-                <Button variant="destructive" @click="bookDeleteOpen = true">
+                <Button variant="destructive" @click="openBookDeleteDialog">
                     <Trash2 class="size-4" />
                     Delete
                 </Button>
@@ -535,10 +560,18 @@ function deleteBook(): void {
     />
 
     <ConfirmDialog
-        v-model="bookDeleteOpen"
-        title="Delete this book?"
-        :description="`“${book.title}” and all of its copies will be permanently removed.`"
-        confirm-label="Delete book"
+        :model-value="bookDeleteOpen"
+        :title="
+            bookDeleteError ? 'Cannot delete this book' : 'Delete this book?'
+        "
+        :description="
+            bookDeleteError
+                ? 'This book can\'t be deleted while it has pending requests or active loans.'
+                : 'This book and all of its copies will be permanently removed.'
+        "
+        :confirm-label="bookDeleteError ? 'Okay' : 'Delete book'"
+        :destructive="!bookDeleteError"
+        @update:model-value="closeBookDeleteDialog"
         @confirm="deleteBook"
     />
 </template>

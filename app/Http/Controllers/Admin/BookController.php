@@ -115,6 +115,9 @@ class BookController extends Controller
             'activeLoans' => $book->transactions()
                 ->whereIn('status', [BorrowingStatus::Approved, BorrowingStatus::Overdue])
                 ->count(),
+            'hasOpenLoans' => $book->transactions()
+                ->whereIn('status', [BorrowingStatus::Pending, BorrowingStatus::Approved, BorrowingStatus::Overdue])
+                ->exists(),
         ]);
     }
 
