@@ -7,17 +7,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\BorrowingTransaction;
 use App\Models\Reservation;
-use App\Services\BookRecommendationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, BookRecommendationService $recommendationService): Response
+    public function index(Request $request): Response
     {
         $user = $request->user();
-        $recommendations = $recommendationService->forBorrower($user);
 
         $currentBorrowings = $user->borrowings()
             ->with('book:id,title,author,cover_image')
@@ -77,8 +75,6 @@ class DashboardController extends Controller
                 ->latest()
                 ->limit(6)
                 ->get(),
-            'recommendations' => $recommendations['books'],
-            'recommendationsArePopular' => ! $recommendations['is_personalized'],
         ]);
     }
 

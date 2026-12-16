@@ -8,7 +8,7 @@ use App\Models\Category;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('borrowers see titles related to books they borrowed or reviewed on the dashboard and catalog', function () {
+test('borrowers see titles related to books they borrowed or reviewed in the catalog only', function () {
     $borrower = User::factory()->create();
     $fantasy = Category::factory()->create(['name' => 'Fantasy']);
     $historyBook = Book::factory()->for($fantasy)->create(['title' => 'Dragon Tales']);
@@ -27,20 +27,23 @@ test('borrowers see titles related to books they borrowed or reviewed on the das
         'book_id' => $reviewedBook->id,
     ]);
 
-    foreach ([route('dashboard'), route('catalog.index')] as $url) {
-        $this->actingAs($borrower)
-            ->get($url)
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('recommendations', 2)
-                ->where('recommendationsArePopular', false)
-                ->where('recommendations.0.id', $similarByCategory->id)
-                ->where('recommendations.1.id', $similarByAuthor->id)
-                ->missing('recommendations.2.id'));
-    }
+    $this->actingAs($borrower)
+        ->get(route('catalog.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('recommendations', 2)
+            ->where('recommendationsArePopular', false)
+            ->where('recommendations.0.id', $similarByCategory->id)
+            ->where('recommendations.1.id', $similarByAuthor->id)
+            ->missing('recommendations.2.id'));
+
+    $this->actingAs($borrower)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->missing('recommendations'));
 });
 
-test('borrowers without reading history see the most borrowed books on the dashboard and catalog', function () {
+test('borrowers without reading history see the most borrowed books in the catalog', function () {
     $borrower = User::factory()->create();
     $popularBook = Book::factory()->create(['title' => 'Popular Title']);
     $lessPopularBook = Book::factory()->create(['title' => 'Less Popular Title']);
@@ -56,19 +59,17 @@ test('borrowers without reading history see the most borrowed books on the dashb
         'status' => BorrowingStatus::Returned,
     ]);
 
-    foreach ([route('dashboard'), route('catalog.index')] as $url) {
-        $this->actingAs($borrower)
-            ->get($url)
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('recommendations', 2)
-                ->where('recommendationsArePopular', true)
-                ->where('recommendations.0.id', $popularBook->id)
-                ->where('recommendations.1.id', $lessPopularBook->id));
-    }
+    $this->actingAs($borrower)
+        ->get(route('catalog.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('recommendations', 2)
+            ->where('recommendationsArePopular', true)
+            ->where('recommendations.0.id', $popularBook->id)
+            ->where('recommendations.1.id', $lessPopularBook->id));
 });
 
-test('recommendations are limited to five books on the dashboard and catalog', function () {
+test('recommendations are limited to five books in the catalog', function () {
     $borrower = User::factory()->create();
     $category = Category::factory()->create();
     $historyBook = Book::factory()->for($category)->create();
@@ -80,10 +81,8 @@ test('recommendations are limited to five books on the dashboard and catalog', f
     ]);
     Book::factory()->for($category)->count(6)->create();
 
-    foreach ([route('dashboard'), route('catalog.index')] as $url) {
-        $this->actingAs($borrower)
-            ->get($url)
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('recommendations', 5));
-    }
+    $this->actingAs($borrower)
+        ->get(route('catalog.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('recommendations', 5));
 });
