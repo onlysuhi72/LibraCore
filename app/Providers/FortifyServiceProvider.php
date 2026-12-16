@@ -9,8 +9,10 @@ use App\Http\Responses\PasskeyLoginResponse;
 use App\Http\Responses\RegisterResponse;
 use App\Http\Responses\TwoFactorLoginResponse;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -44,8 +46,32 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configurePasswordResetNotification();
         $this->configureViews();
         $this->configureRateLimiting();
+    }
+
+    private function configurePasswordResetNotification(): void
+    {
+        ResetPassword::toMailUsing(function (User $user, string $token): MailMessage {
+            $resetUrl = url(route('password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ], false));
+            $expirationMinutes = (int) config(
+                'auth.passwords.'.config('auth.defaults.passwords').'.expire',
+            );
+            $viewData = [
+                'name' => $user->name,
+                'resetUrl' => $resetUrl,
+                'expirationMinutes' => $expirationMinutes,
+            ];
+
+            return (new MailMessage)
+                ->subject('Reset your LibraCore password')
+                ->view('mail.password-reset', $viewData)
+                ->text('mail.password-reset-text', $viewData);
+        });
     }
 
     /**

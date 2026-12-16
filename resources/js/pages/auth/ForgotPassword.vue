@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { CheckCircle2 } from '@lucide/vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -26,9 +27,18 @@ defineProps<{
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        class="mb-5 flex items-center gap-3 rounded-xl border border-[#D2D8B3] bg-[#D2D8B3]/25 p-4 text-left shadow-sm dark:border-[#5c6b3a]/50 dark:bg-[#5c6b3a]/15"
+        role="status"
+        aria-live="polite"
     >
-        {{ status }}
+        <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#D2D8B3] text-[#33401f] dark:bg-[#5c6b3a]/40 dark:text-[#D2D8B3]"
+        >
+            <CheckCircle2 class="size-5" />
+        </span>
+        <p class="text-sm leading-relaxed text-[#5c6b3a] dark:text-[#D2D8B3]">
+            {{ status }}
+        </p>
     </div>
 
     <div class="space-y-6">

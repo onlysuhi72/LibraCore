@@ -13,6 +13,8 @@ const props = defineProps<{
 const largeLogoPages = [
     'Log in to your account',
     'Create an account',
+    'Forgot password',
+    'Reset password',
     'Verify your email',
     'Confirm password',
     'Authentication code',
@@ -24,7 +26,12 @@ const hasLargeLogo = computed<boolean>(() =>
 );
 
 const hasMagellanLogo = computed<boolean>(() =>
-    ['Log in to your account', 'Create an account'].includes(props.title ?? ''),
+    [
+        'Log in to your account',
+        'Create an account',
+        'Forgot password',
+        'Reset password',
+    ].includes(props.title ?? ''),
 );
 </script>
 
