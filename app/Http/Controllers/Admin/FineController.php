@@ -55,6 +55,26 @@ class FineController extends Controller
         ]);
     }
 
+    public function receipt(Fine $fine): Response
+    {
+        abort_unless($fine->status === FineStatus::Paid, 404);
+
+        $fine->load('transaction.book:id,title');
+        $borrower = $fine->user()->firstOrFail(['id', 'name', 'email', 'membership_code']);
+
+        return Inertia::render('Borrower/Fines/Receipt', [
+            'fine' => [
+                'id' => $fine->id,
+                'amount' => $fine->amount,
+                'days_late' => $fine->days_late,
+                'paid_at' => $fine->paid_at,
+                'book_title' => $fine->transaction?->book?->title,
+            ],
+            'borrower' => $borrower->only(['name', 'email', 'membership_code']),
+            'backUrl' => route('admin.fines.index'),
+        ]);
+    }
+
     public function pay(Request $request, Fine $fine): RedirectResponse
     {
         if ($fine->status !== FineStatus::Unpaid) {

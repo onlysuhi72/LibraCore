@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePoll } from '@inertiajs/vue3';
-import { Wallet } from '@lucide/vue';
+import { Printer, Wallet } from '@lucide/vue';
 import { reactive, ref } from 'vue';
 import ConfirmDialog from '@/components/library/ConfirmDialog.vue';
 import EmptyState from '@/components/library/EmptyState.vue';
@@ -18,6 +18,7 @@ import { show as showBorrower } from '@/routes/admin/borrowers';
 import {
     index as finesIndex,
     pay as payFine,
+    receipt as fineReceipt,
     waive as waiveFine,
 } from '@/routes/admin/fines';
 import type { Fine, Paginator } from '@/types';
@@ -212,6 +213,7 @@ function confirmWaive(): void {
                                 <th class="pb-2 font-medium">Amount</th>
                                 <th class="pb-2 font-medium">Assessed</th>
                                 <th class="pb-2 font-medium">Status</th>
+                                <th class="pb-2 font-medium">Paid</th>
                                 <th
                                     class="w-[240px] pb-2 text-right font-medium"
                                 >
@@ -255,6 +257,13 @@ function confirmWaive(): void {
                                         :label="fine.status"
                                     />
                                 </td>
+                                <td class="py-3 text-xs text-muted-foreground">
+                                    {{
+                                        fine.paid_at
+                                            ? formatDate(fine.paid_at)
+                                            : '—'
+                                    }}
+                                </td>
                                 <td class="py-3">
                                     <div class="flex justify-end gap-1">
                                         <template
@@ -274,16 +283,29 @@ function confirmWaive(): void {
                                                 Waive
                                             </Button>
                                         </template>
+                                        <template
+                                            v-else-if="fine.status === 'paid'"
+                                        >
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                as-child
+                                            >
+                                                <Link
+                                                    :href="fineReceipt(fine.id)"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    <Printer class="size-3.5" />
+                                                    Print receipt
+                                                </Link>
+                                            </Button>
+                                        </template>
                                         <span
                                             v-else
                                             class="text-xs text-muted-foreground"
+                                            >—</span
                                         >
-                                            {{
-                                                fine.paid_at
-                                                    ? formatDate(fine.paid_at)
-                                                    : '—'
-                                            }}
-                                        </span>
                                     </div>
                                 </td>
                             </tr>

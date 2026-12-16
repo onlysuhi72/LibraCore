@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { Head, Link, usePoll } from '@inertiajs/vue3';
-import { Wallet } from '@lucide/vue';
+import { Printer, Wallet } from '@lucide/vue';
 import EmptyState from '@/components/library/EmptyState.vue';
 import PageHeader from '@/components/library/PageHeader.vue';
 import Pagination from '@/components/library/Pagination.vue';
 import StatCard from '@/components/library/StatCard.vue';
 import StatusBadge from '@/components/library/StatusBadge.vue';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { index as finesIndex } from '@/routes/fines';
+import { index as finesIndex, receipt as fineReceipt } from '@/routes/fines';
 import type { Fine, Paginator } from '@/types';
 
 defineOptions({
@@ -73,7 +74,7 @@ usePoll(5_000, { only: ['fines', 'summary'] });
                 </EmptyState>
 
                 <div v-else class="overflow-x-auto">
-                    <table class="w-full min-w-[560px] text-sm">
+                    <table class="w-full min-w-[700px] text-sm">
                         <thead
                             class="text-left text-xs text-muted-foreground uppercase"
                         >
@@ -88,6 +89,9 @@ usePoll(5_000, { only: ['fines', 'summary'] });
                                 </th>
                                 <th class="pb-2 font-medium">Status</th>
                                 <th class="pb-2 font-medium">Paid</th>
+                                <th class="pb-2 text-right font-medium">
+                                    Receipt
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
@@ -116,6 +120,26 @@ usePoll(5_000, { only: ['fines', 'summary'] });
                                     class="py-2.5 text-xs text-muted-foreground"
                                 >
                                     {{ formatDate(fine.paid_at) }}
+                                </td>
+                                <td class="py-2.5 text-right">
+                                    <Button
+                                        v-if="fine.status === 'paid'"
+                                        variant="outline"
+                                        size="sm"
+                                        as-child
+                                    >
+                                        <Link
+                                            :href="fineReceipt(fine.id)"
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            <Printer class="size-3.5" />
+                                            Print receipt
+                                        </Link>
+                                    </Button>
+                                    <span v-else class="text-muted-foreground"
+                                        >—</span
+                                    >
                                 </td>
                             </tr>
                         </tbody>

@@ -38,6 +38,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('my-reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
 
     Route::get('my-fines', [FineController::class, 'index'])->name('fines.index');
+    Route::get('my-fines/{fine}/receipt', [FineController::class, 'receipt'])->name('fines.receipt');
 
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
@@ -74,6 +75,7 @@ Route::middleware(['auth', 'active', 'admin'])
         Route::post('reservations/{reservation}/reject', [AdminReservationController::class, 'reject'])->name('reservations.reject');
 
         Route::get('fines', [AdminFineController::class, 'index'])->name('fines.index');
+        Route::get('fines/{fine}/receipt', [AdminFineController::class, 'receipt'])->name('fines.receipt');
         Route::post('fines/{fine}/pay', [AdminFineController::class, 'pay'])->name('fines.pay');
         Route::post('fines/{fine}/waive', [AdminFineController::class, 'waive'])->name('fines.waive');
 
